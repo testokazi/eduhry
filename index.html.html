@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TESTOKAZI - EDUHRY | Matematika, Informatika, Fyzika</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8faf9;
+      background-image: radial-gradient(#d1fae5 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    .monster-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    .monster-float-delayed {
+      animation: floatSlow 4.5s ease-in-out 1s infinite;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== HLAVIČKA ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-emerald-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Logo + Maskot -->
+      <button id="btnLogoHome" type="button" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <!-- Zelená príšerka – maskot v hlavičke -->
+          <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect x="6" y="8" width="28" height="24" rx="11" fill="#10b981"/>
+            <path d="M13 8L10 3M27 8L30 3" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="10" cy="3" r="2.2" fill="#34d399"/>
+            <circle cx="30" cy="3" r="2.2" fill="#34d399"/>
+            <circle cx="15" cy="18" r="3.8" fill="#ffffff"/>
+            <circle cx="25" cy="18" r="3.8" fill="#ffffff"/>
+            <circle cx="15.8" cy="18.2" r="1.9" fill="#064e3b"/>
+            <circle cx="24.2" cy="18.2" r="1.9" fill="#064e3b"/>
+            <path d="M15 25.5C17 27.5 23 27.5 25 25.5" stroke="#064e3b" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="block text-lg font-extrabold tracking-tight text-emerald-950 leading-none">
+            TESTOKAZI <span class="text-emerald-600">- EDUHRY</span>
+          </span>
+          <span class="block text-[11px] font-semibold text-emerald-700/80 mt-0.5">
+            Matematika • Informatika • Fyzika
+          </span>
+        </div>
+      </button>
+
+      <!-- Pravá časť: Testokazi odkazy + XP & Level -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <a href="https://testokazi.sk/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold transition-colors">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Testokazi.sk
+        </a>
+        <a href="https://testokazi.xyz/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200 text-xs font-bold transition-colors">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+          Testokazi.xyz
+        </a>
+
+        <div class="flex items-center gap-2 bg-emerald-900 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-sm">
+          <span class="text-emerald-300 font-bold" id="headerLevel">Lvl 1</span>
+          <span class="w-px h-3 bg-emerald-700"></span>
+          <span id="headerXP">0 XP</span>
+        </div>
+
+        <button id="btnResetProgress" type="button" title="Vynulovať uložené XP body"
+                class="px-3 py-1.5 rounded-full bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-semibold transition-colors">
+          Reset XP
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HLAVNÝ OBSAH ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+    <!-- POHĽAD: ROZCESTNÍK HIER -->
+    <section id="homeView" class="animate-fade-in">
+      <!-- Úvodný banner -->
+      <div class="bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 rounded-3xl p-6 sm:p-10 text-white shadow-lg mb-8 relative overflow-hidden">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold mb-4">
+            TESTOKAZI - EDUHRY • Hravé precvičovanie pre žiakov
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            Uč sa hrou a zbieraj <span class="text-emerald-200">XP body</span>
+          </h1>
+          <p class="text-sm sm:text-base text-emerald-50/95 leading-relaxed mb-5">
+            Vyber si predmet a pusti sa do krátkych 5-kolových výziev z matematiky, informatiky a fyziky. Tvoj pokrok sa automaticky ukladá priamo v prehliadači.
+          </p>
+          <!-- XP Progress Bar -->
+          <div class="bg-white/15 border border-white/20 rounded-2xl p-3.5 max-w-md backdrop-blur-sm">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span id="bannerLevelText">Úroveň 1</span>
+              <span id="bannerNextLevelText">0 / 100 XP do ďalšej úrovne</span>
+            </div>
+            <div class="w-full h-2.5 bg-emerald-950/35 rounded-full overflow-hidden">
+              <div id="bannerXPBar" class="h-full bg-emerald-200 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dekoratívne zelené príšerky na pozadí bannera -->
+        <div class="hidden md:flex items-end gap-3 absolute right-8 bottom-0 pointer-events-none select-none opacity-95">
+          <svg class="w-28 h-28 monster-float" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <rect x="12" y="20" width="56" height="52" rx="22" fill="#a7f3d0"/>
+            <path d="M26 20L20 10M54 20L60 10" stroke="#6ee7b7" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="20" cy="10" r="4.5" fill="#ecfdf5"/>
+            <circle cx="60" cy="10" r="4.5" fill="#ecfdf5"/>
+            <circle cx="30" cy="40" r="7.5" fill="#ffffff"/>
+            <circle cx="50" cy="40" r="7.5" fill="#ffffff"/>
+            <circle cx="31.5" cy="40.5" r="3.8" fill="#064e3b"/>
+            <circle cx="48.5" cy="40.5" r="3.8" fill="#064e3b"/>
+            <path d="M30 55C34 60 46 60 50 55" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="w-24 h-24 monster-float-delayed" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <rect x="14" y="24" width="52" height="48" rx="24" fill="#6ee7b7"/>
+            <circle cx="40" cy="44" r="10" fill="#ffffff"/>
+            <circle cx="40" cy="44" r="5" fill="#064e3b"/>
+            <path d="M30 58C35 62 45 62 50 58" stroke="#064e3b" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="26" cy="20" r="5" fill="#a7f3d0"/>
+            <circle cx="54" cy="20" r="5" fill="#a7f3d0"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Filter predmetov -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex flex-wrap items-center gap-2" id="subjectFilters">
+          <button type="button" data-filter="vsetky" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm">
+            Všetky (6)
+          </button>
+          <button type="button" data-filter="matematika" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-50">
+            Matematika
+          </button>
+          <button type="button" data-filter="informatika" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-50">
+            Informatika
+          </button>
+          <button type="button" data-filter="fyzika" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-50">
+            Fyzika
+          </button>
+        </div>
+        <div class="text-xs font-semibold text-emerald-900/65" id="gamesCountLabel">
+          Zobrazujem 6 hier + portály Testokazi
+        </div>
+      </div>
+
+      <!-- Mriežka hier + Testokazi karty -->
+      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Generované cez JavaScript z GAMES_REGISTRY -->
+      </div>
+    </section>
+
+    <!-- POHĽAD: AKTÍVNA HRA -->
+    <section id="gameView" class="hidden animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <button id="btnBackHome" type="button"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-emerald-200 hover:bg-emerald-50 text-emerald-900 text-sm font-bold shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Späť na prehľad hier
+        </button>
+        <div id="activeGameBadge" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold"></div>
+      </div>
+
+      <div id="gameContainer" class="bg-white rounded-3xl border border-emerald-200 shadow-sm p-5 sm:p-8 min-h-[380px]">
+        <!-- Obsah aktuálnej hry -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODÁLNE OKNO: POTVRDENIE RESETU XP ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-emerald-950/40 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl border border-emerald-200 shadow-xl max-w-sm w-full p-6 text-center animate-fade-in">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+        🔄
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">Vynulovať uložené XP?</h3>
+      <p class="text-sm text-slate-600 mb-5">
+        Týmto sa zmažú všetky tvoje nazbierané XP body a úroveň sa vráti na Level 1.
+      </p>
+      <div class="flex gap-2.5 justify-center">
+        <button id="btnCancelReset" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition-colors">
+          Zrušiť
+        </button>
+        <button id="btnConfirmReset" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition-colors">
+          Áno, vynulovať
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PÄTIČKA ==================== -->
+  <footer class="mt-12 bg-white border-t border-emerald-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600">
+      <div class="text-center sm:text-left">
+        <strong class="text-emerald-950">TESTOKAZI - EDUHRY</strong> – vzdelávací portál pre žiakov (Matematika, Informatika, Fyzika).
+        <span class="block text-[11px] text-slate-500 mt-0.5">
+          Poznámka: Externé portály Testokazi.sk a Testokazi.xyz môžu obsahovať reklamné bloky.
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="https://testokazi.sk/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:text-emerald-800 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Testokazi.sk – 12 700 riešených úloh
+        </a>
+        <a href="https://testokazi.xyz/" target="_blank" rel="noopener noreferrer"
+           class="inline-flex items-center gap-1.5 font-bold text-teal-700 hover:text-teal-800 transition-colors">
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+          Testokazi.xyz
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------
+       * 1. Ukladanie XP a levelu do localStorage
+       * ------------------------------------------------------------------ */
+      const STORAGE_KEY = 'eduhry_student_xp_v1';
+
+      function getXP() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const val = parseInt(raw, 10);
+          return Number.isFinite(val) && val >= 0 ? val : 0;
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      function setXP(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(Math.max(0, Math.floor(val))));
+        } catch (err) {
+          // Ignorujeme chybu, ak je localStorage nedostupné
+        }
+        updateXPUI();
+      }
+
+      function addXP(amount) {
+        setXP(getXP() + amount);
+      }
+
+      function updateXPUI() {
+        const xp = getXP();
+        const level = Math.floor(xp / 100) + 1;
+        const currentLevelXP = xp % 100;
+
+        document.getElementById('headerLevel').textContent = 'Lvl ' + level;
+        document.getElementById('headerXP').textContent = xp + ' XP';
+        document.getElementById('bannerLevelText').textContent = 'Úroveň ' + level;
+        document.getElementById('bannerNextLevelText').textContent = currentLevelXP + ' / 100 XP do ďalšej úrovne';
+        document.getElementById('bannerXPBar').style.width = currentLevelXP + '%';
+      }
+
+      /* ------------------------------------------------------------------
+       * 2. Pomocné funkcie & SVG príšerky
+       * ------------------------------------------------------------------ */
+      function getMonsterSVG(variant, className) {
+        const cls = className || 'w-12 h-12';
+        if (variant === 1) {
+          return `
+            <svg class="${cls}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <rect x="10" y="14" width="44" height="38" rx="16" fill="#10b981"/>
+              <path d="M22 14L17 6M42 14L47 6" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="17" cy="6" r="3" fill="#34d399"/>
+              <circle cx="47" cy="6" r="3" fill="#34d399"/>
+              <circle cx="24" cy="30" r="6" fill="#ffffff"/>
+              <circle cx="40" cy="30" r="6" fill="#ffffff"/>
+              <circle cx="25" cy="30.5" r="3" fill="#064e3b"/>
+              <circle cx="39" cy="30.5" r="3" fill="#064e3b"/>
+              <path d="M24 41C27.5 45 36.5 45 40 41" stroke="#064e3b" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>`;
+        }
+        return `
+          <svg class="${cls}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="12" y="16" width="40" height="38" rx="20" fill="#14b8a6"/>
+            <circle cx="21" cy="14" r="4" fill="#5eead4"/>
+            <circle cx="43" cy="14" r="4" fill="#5eead4"/>
+            <circle cx="32" cy="32" r="8.5" fill="#ffffff"/>
+            <circle cx="32" cy="32" r="4.2" fill="#042f2e"/>
+            <path d="M24 44C28 47 36 47 40 44" stroke="#042f2e" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`;
+      }
+
+      function subjectMeta(subject) {
+        if (subject === 'matematika') {
+          return { label: 'Matematika', cls: 'bg-emerald-100 text-emerald-800' };
+        }
+        if (subject === 'informatika') {
+          return { label: 'Informatika', cls: 'bg-teal-100 text-teal-800' };
+        }
+        return { label: 'Fyzika', cls: 'bg-sky-100 text-sky-800' };
+      }
+
+      function shuffle(arr) {
+        return [...arr].sort(() => Math.random() - 0.5);
+      }
+
+      function showFinishScreen(container, data) {
+        addXP(data.xpEarned);
+        const pct = Math.round((data.score / data.total) * 100);
+        let msg = 'Nevadí, skús to ešte raz a zlepšíš si skóre!';
+        if (pct === 100) msg = 'Perfektný výkon! Bez jedinej chyby!';
+        else if (pct >= 60) msg = 'Skvelá práca! Len tak ďalej.';
+
+        container.innerHTML = `
+          <div class="max-w-lg mx-auto text-center py-4 animate-fade-in">
+            <div class="w-20 h-20 mx-auto mb-3 flex items-center justify-center rounded-3xl bg-emerald-50 border border-emerald-200">
+              ${getMonsterSVG(1, 'w-14 h-14')}
+            </div>
+            <h2 class="text-2xl font-extrabold text-emerald-950 mb-1">${data.title}</h2>
+            <p class="text-sm text-slate-600 mb-6">${msg}</p>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+              <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                <div class="text-xs font-bold uppercase text-emerald-700">Skóre</div>
+                <div class="text-2xl font-extrabold text-emerald-950 mt-0.5">${data.score} / ${data.total}</div>
+              </div>
+              <div class="bg-teal-50 border border-teal-200 rounded-2xl p-4">
+                <div class="text-xs font-bold uppercase text-teal-700">Získané XP</div>
+                <div class="text-2xl font-extrabold text-teal-900 mt-0.5">+${data.xpEarned} XP</div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+              <button id="btnReplayGame" type="button"
+                      class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                Hrať znova
+              </button>
+              <button id="btnFinishHome" type="button"
+                      class="px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-200 text-sm font-bold transition-colors">
+                Vybrať inú hru
+              </button>
+            </div>
+
+            <!-- Prepojenie na Testokazi.sk a Testokazi.xyz -->
+            <div class="mt-7 pt-6 border-t border-emerald-100">
+              <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+                <a href="https://testokazi.sk/" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition-colors">
+                  Ďalšie riešené úlohy na Testokazi.sk
+                </a>
+                <a href="https://testokazi.xyz/" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition-colors">
+                  Navštíviť Testokazi.xyz
+                </a>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-2.5">
+                Poznámka: Na externých portáloch Testokazi.sk (12 700 riešených úloh) a Testokazi.xyz sa môžu zobrazovať reklamné bloky.
+              </p>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnReplayGame').addEventListener('click', data.replayFn);
+        document.getElementById('btnFinishHome').addEventListener('click', showHome);
+      }
+
+      /* ------------------------------------------------------------------
+       * 3. MODULÁRNY REGISTER HIER (GAMES_REGISTRY) – 6 HIER
+       * ------------------------------------------------------------------ */
+      const GAMES_REGISTRY = [
+        // --- 1. MATEMATIKA: Rýchly početník ---
+        {
+          id: 'rychly-pocetnik',
+          title: 'Rýchly početník',
+          subject: 'matematika',
+          description: 'Náhodné príklady na sčítanie, odčítanie, násobenie a delenie. Precvič si rýchle počítanie z hlavy.',
+          icon: '🧮',
+          xpReward: 'až +50 XP',
+          render: function (container, finishCallback) {
+            const TOTAL = 5;
+            let current = 0;
+            let score = 0;
+            let xpEarned = 0;
+
+            function next() {
+              if (current >= TOTAL) {
+                return finishCallback({
+                  title: 'Rýchly početník dokončený!',
+                  score: score,
+                  total: TOTAL,
+                  xpEarned: xpEarned,
+                  replayFn: function () { current = 0; score = 0; xpEarned = 0; next(); }
+                });
+              }
+
+              const ops = ['+', '-', '×', '÷'];
+              const op = ops[Math.floor(Math.random() * ops.length)];
+              let a = 0, b = 0, ans = 0;
+
+              if (op === '+') {
+                a = Math.floor(Math.random() * 45) + 5;
+                b = Math.floor(Math.random() * 45) + 5;
+                ans = a + b;
+              } else if (op === '-') {
+                a = Math.floor(Math.random() * 50) + 20;
+                b = Math.floor(Math.random() * (a - 5)) + 1;
+                ans = a - b;
+              } else if (op === '×') {
+                a = Math.floor(Math.random() * 10) + 2;
+                b = Math.floor(Math.random() * 10) + 2;
+                ans = a * b;
+              } else {
+                b = Math.floor(Math.random() * 9) + 2;
+                ans = Math.floor(Math.random() * 10) + 2;
+                a = b * ans;
+              }
+
+              const optsSet = new Set([ans]);
+              while (optsSet.size < 4) {
+                const offset = (Math.floor(Math.random() * 9) + 1) * (Math.random() < 0.5 ? 1 : -1);
+                const fake = ans + offset;
+                if (fake >= 0) optsSet.add(fake);
+              }
+              const opts = shuffle(Array.from(optsSet));
+
+              container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-fade-in">
+                  <div class="flex justify-between text-xs font-bold text-emerald-800/70 mb-4">
+                    <span>Kolo ${current + 1} z ${TOTAL}</span>
+                    <span class="text-emerald-700">Skóre: ${score}</span>
+                  </div>
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-8 text-center mb-6">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Vypočítaj príklad</div>
+                    <div class="text-4xl sm:text-5xl font-extrabold text-emerald-950">${a} ${op} ${b} = ?</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    ${opts.map(function (v) {
+                      return `<button type="button" data-val="${v}" class="g-opt p-4 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-xl font-extrabold text-emerald-950 transition-all shadow-sm">${v}</button>`;
+                    }).join('')}
+                  </div>
+                  <div id="gFb" class="mt-4 text-center text-sm font-bold min-h-[24px]"></div>
+                </div>
+              `;
+
+              const btns = container.querySelectorAll('.g-opt');
+              btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  btns.forEach(function (b) { b.disabled = true; });
+                  const val = Number(btn.dataset.val);
+                  const fb = document.getElementById('gFb');
+                  if (val === ans) {
+                    score++;
+                    xpEarned += 10;
+                    btn.className = 'p-4 rounded-2xl bg-emerald-600 border-2 border-emerald-700 text-xl font-extrabold text-white';
+                    fb.innerHTML = '<span class="text-emerald-700">Správne! (+10 XP)</span>';
+                  } else {
+                    btn.className = 'p-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-xl font-extrabold text-white';
+                    btns.forEach(function (b) {
+                      if (Number(b.dataset.val) === ans) {
+                        b.className = 'p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-xl font-extrabold text-emerald-900';
+                      }
+                    });
+                    fb.innerHTML = `<span class="text-rose-600">Nesprávne. Správny výsledok je ${ans}.</span>`;
+                  }
+                  current++;
+                  setTimeout(next, 1100);
+                });
+              });
+            }
+            next();
+          }
+        },
+
+        // --- 2. MATEMATIKA: Zlomky na desatinné čísla ---
+        {
+          id: 'zlomky-desatinne',
+          title: 'Zlomky na desatinné čísla',
+          subject: 'matematika',
+          description: 'Preveď bežné zlomky na desatinné čísla rýchlo a bez kalkulačky.',
+          icon: '½',
+          xpReward: 'až +60 XP',
+          render: function (container, finishCallback) {
+            const BANK = [
+              { q: '1 / 2', ans: '0,5', opts: ['0,5', '0,2', '0,25', '1,2'] },
+              { q: '1 / 4', ans: '0,25', opts: ['0,25', '0,4', '0,2', '0,5'] },
+              { q: '3 / 4', ans: '0,75', opts: ['0,75', '0,34', '0,65', '0,8'] },
+              { q: '1 / 5', ans: '0,2', opts: ['0,2', '0,5', '0,15', '0,25'] },
+              { q: '2 / 5', ans: '0,4', opts: ['0,4', '0,25', '0,5', '0,6'] },
+              { q: '3 / 5', ans: '0,6', opts: ['0,6', '0,35', '0,7', '0,5'] },
+              { q: '4 / 5', ans: '0,8', opts: ['0,8', '0,45', '0,75', '0,9'] },
+              { q: '1 / 8', ans: '0,125', opts: ['0,125', '0,18', '0,25', '0,15'] },
+              { q: '3 / 10', ans: '0,3', opts: ['0,3', '0,03', '3,0', '0,33'] }
+            ];
+            const items = shuffle(BANK).slice(0, 5);
+            let current = 0, score = 0, xpEarned = 0;
+
+            function next() {
+              if (current >= items.length) {
+                return finishCallback({
+                  title: 'Zlomky dokončené!',
+                  score: score,
+                  total: items.length,
+                  xpEarned: xpEarned,
+                  replayFn: function () { current = 0; score = 0; xpEarned = 0; next(); }
+                });
+              }
+              const item = items[current];
+              const opts = shuffle(item.opts);
+
+              container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-fade-in">
+                  <div class="flex justify-between text-xs font-bold text-emerald-800/70 mb-4">
+                    <span>Kolo ${current + 1} z ${items.length}</span>
+                    <span class="text-emerald-700">Skóre: ${score}</span>
+                  </div>
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-8 text-center mb-6">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Vyjadri zlomok ako desatinné číslo</div>
+                    <div class="text-4xl sm:text-5xl font-extrabold text-emerald-950">${item.q}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    ${opts.map(function (v) {
+                      return `<button type="button" data-val="${v}" class="g-opt p-4 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-xl font-extrabold text-emerald-950 transition-all shadow-sm">${v}</button>`;
+                    }).join('')}
+                  </div>
+                  <div id="gFb" class="mt-4 text-center text-sm font-bold min-h-[24px]"></div>
+                </div>
+              `;
+
+              const btns = container.querySelectorAll('.g-opt');
+              btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  btns.forEach(function (b) { b.disabled = true; });
+                  const val = btn.dataset.val;
+                  const fb = document.getElementById('gFb');
+                  if (val === item.ans) {
+                    score++;
+                    xpEarned += 12;
+                    btn.className = 'p-4 rounded-2xl bg-emerald-600 border-2 border-emerald-700 text-xl font-extrabold text-white';
+                    fb.innerHTML = '<span class="text-emerald-700">Správne! (+12 XP)</span>';
+                  } else {
+                    btn.className = 'p-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-xl font-extrabold text-white';
+                    btns.forEach(function (b) {
+                      if (b.dataset.val === item.ans) {
+                        b.className = 'p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-xl font-extrabold text-emerald-900';
+                      }
+                    });
+                    fb.innerHTML = `<span class="text-rose-600">Nesprávne. Správne je ${item.ans}.</span>`;
+                  }
+                  current++;
+                  setTimeout(next, 1100);
+                });
+              });
+            }
+            next();
+          }
+        },
+
+        // --- 3. MATEMATIKA: Súboj znakov (<, =, >) ---
+        {
+          id: 'suboj-znakov',
+          title: 'Súboj znakov (<, =, >)',
+          subject: 'matematika',
+          description: 'Rýchlo porovnaj dva výrazy alebo čísla a vyber správny znak nerovnosti či rovnosti.',
+          icon: '⚖️',
+          xpReward: 'až +50 XP',
+          render: function (container, finishCallback) {
+            const BANK = [
+              { left: '3 × 4', right: '10 + 2', ans: '=' },
+              { left: '25 - 7', right: '4 × 5', ans: '<' },
+              { left: '18 ÷ 2', right: '2 × 4', ans: '>' },
+              { left: '0,5', right: '1 / 2', ans: '=' },
+              { left: '3²', right: '2³', ans: '>' },
+              { left: '14 + 9', right: '30 - 6', ans: '<' },
+              { left: '7 × 6', right: '40 + 2', ans: '=' },
+              { left: '45 ÷ 5', right: '3 × 4', ans: '<' }
+            ];
+            const items = shuffle(BANK).slice(0, 5);
+            let current = 0, score = 0, xpEarned = 0;
+
+            function next() {
+              if (current >= items.length) {
+                return finishCallback({
+                  title: 'Súboj znakov dokončený!',
+                  score: score,
+                  total: items.length,
+                  xpEarned: xpEarned,
+                  replayFn: function () { current = 0; score = 0; xpEarned = 0; next(); }
+                });
+              }
+              const item = items[current];
+
+              container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-fade-in">
+                  <div class="flex justify-between text-xs font-bold text-emerald-800/70 mb-4">
+                    <span>Kolo ${current + 1} z ${items.length}</span>
+                    <span class="text-emerald-700">Skóre: ${score}</span>
+                  </div>
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-8 text-center mb-6">
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3">Vyber správny znak</div>
+                    <div class="flex items-center justify-center gap-4 text-3xl sm:text-4xl font-extrabold text-emerald-950">
+                      <span>${item.left}</span>
+                      <span class="w-12 h-12 rounded-2xl bg-white border-2 border-dashed border-emerald-400 flex items-center justify-center text-emerald-600">?</span>
+                      <span>${item.right}</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-3">
+                    ${['<', '=', '>'].map(function (sym) {
+                      return `<button type="button" data-val="${sym}" class="g-opt p-5 rounded-2xl bg-white border-2 border-emerald-200 hover:border-emerald-500 hover:bg-emerald-50 text-3xl font-extrabold text-emerald-950 transition-all shadow-sm">${sym}</button>`;
+                    }).join('')}
+                  </div>
+                  <div id="gFb" class="mt-4 text-center text-sm font-bold min-h-[24px]"></div>
+                </div>
+              `;
+
+              const btns = container.querySelectorAll('.g-opt');
+              btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  btns.forEach(function (b) { b.disabled = true; });
+                  const val = btn.dataset.val;
+                  const fb = document.getElementById('gFb');
+                  if (val === item.ans) {
+                    score++;
+                    xpEarned += 10;
+                    btn.className = 'p-5 rounded-2xl bg-emerald-600 border-2 border-emerald-700 text-3xl font-extrabold text-white';
+                    fb.innerHTML = '<span class="text-emerald-700">Správne! (+10 XP)</span>';
+                  } else {
+                    btn.className = 'p-5 rounded-2xl bg-rose-500 border-2 border-rose-600 text-3xl font-extrabold text-white';
+                    btns.forEach(function (b) {
+                      if (b.dataset.val === item.ans) {
+                        b.className = 'p-5 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-3xl font-extrabold text-emerald-900';
+                      }
+                    });
+                    fb.innerHTML = `<span class="text-rose-600">Nesprávne. Správny znak je „${item.ans}“.</span>`;
+                  }
+                  current++;
+                  setTimeout(next, 1100);
+                });
+              });
+            }
+            next();
+          }
+        },
+
+        // --- 4. INFORMATIKA: Bezpečnosť na internete ---
+        {
+          id: 'bezpecnost-na-internete',
+          title: 'Bezpečnosť na internete',
+          subject: 'informatika',
+          description: 'Kvíz o silných heslách, rozpoznávaní phishingu, 2FA, digitálnej stope a bezpečnej Wi-Fi.',
+          icon: '🛡️',
+          xpReward: 'až +60 XP',
+          render: function (container, finishCallback) {
+            const BANK = [
+              {
+                q: 'Ktoré z týchto hesiel je najbezpečnejšie?',
+                ans: 'Kava!2026_Modra#',
+                opts: ['Kava!2026_Modra#', 'heslo1234', 'petko2012', 'qwerty123']
+              },
+              {
+                q: 'Prišiel ti e-mail z neznámej adresy: „Vyhral si mobil! Klikni a zadaj svoje heslo.“ Čo urobíš?',
+                ans: 'Správu vymažem alebo nahlásim ako phishing.',
+                opts: [
+                  'Správu vymažem alebo nahlásim ako phishing.',
+                  'Rýchlo kliknem a vyplním heslo.',
+                  'Pošlem ju všetkým kamarátom.',
+                  'Odpíšem im svoje celé meno a adresu.'
+                ]
+              },
+              {
+                q: 'Čo znamená skratka 2FA (dvojfaktorové overenie)?',
+                ans: 'Okrem hesla potrebuješ aj druhý kód (napr. v mobile).',
+                opts: [
+                  'Okrem hesla potrebuješ aj druhý kód (napr. v mobile).',
+                  'Že máš dva rovnaké účty na jednej stránke.',
+                  'Že heslo musíš zadávať vždy dvakrát po sebe.',
+                  'Že sa môžeš prihlásiť bez hesla.'
+                ]
+              },
+              {
+                q: 'Ktorú informáciu by si NIKDY nemal zverejňovať na verejnom profile?',
+                ans: 'Adresu bydliska a telefónne číslo.',
+                opts: [
+                  'Adresu bydliska a telefónne číslo.',
+                  'Svoju obľúbenú farbu.',
+                  'Názov obľúbeného filmu.',
+                  'Obľúbené ročné obdobie.'
+                ]
+              },
+              {
+                q: 'Čo je to „digitálna stopa“?',
+                ans: 'Všetko, čo po sebe zanecháš na internete (komentáre, fotky, vyhľadávanie).',
+                opts: [
+                  'Všetko, čo po sebe zanecháš na internete (komentáre, fotky, vyhľadávanie).',
+                  'Odtlačok prsta na klávesnici.',
+                  'Rýchlosť tvojho internetového pripojenia.',
+                  'Veľkosť obrazovky na mobile.'
+                ]
+              },
+              {
+                q: 'Je bezpečné prihlasovať sa do dôležitých účtov cez verejnú nezaheslovanú Wi-Fi v kaviarni?',
+                ans: 'Nie, radšej použijem mobilné dáta.',
+                opts: [
+                  'Nie, radšej použijem mobilné dáta.',
+                  'Áno, verejná Wi-Fi je vždy bezpečná.',
+                  'Áno, ak mám zapnutý jas na maximum.',
+                  'Nie, iba cez Bluetooth.'
+                ]
+              }
+            ];
+            const items = shuffle(BANK).slice(0, 5);
+            let current = 0, score = 0, xpEarned = 0;
+
+            function next() {
+              if (current >= items.length) {
+                return finishCallback({
+                  title: 'Kvíz bezpečnosti dokončený!',
+                  score: score,
+                  total: items.length,
+                  xpEarned: xpEarned,
+                  replayFn: function () { current = 0; score = 0; xpEarned = 0; next(); }
+                });
+              }
+              const item = items[current];
+              const opts = shuffle(item.opts);
+
+              container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-fade-in">
+                  <div class="flex justify-between text-xs font-bold text-teal-800/70 mb-4">
+                    <span>Otázka ${current + 1} z ${items.length}</span>
+                    <span class="text-teal-700">Skóre: ${score}</span>
+                  </div>
+                  <div class="bg-teal-50 border border-teal-200 rounded-3xl p-6 sm:p-8 text-center mb-6">
+                    <div class="text-xs font-bold uppercase tracking-wider text-teal-700 mb-3">Bezpečnosť na internete</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-snug">${item.q}</div>
+                  </div>
+                  <div class="grid grid-cols-1 gap-3">
+                    ${opts.map(function (v) {
+                      const safeVal = v.replace(/"/g, '&quot;');
+                      return `<button type="button" data-val="${safeVal}" class="g-opt p-4 text-left rounded-2xl bg-white border-2 border-emerald-200 hover:border-teal-500 hover:bg-teal-50 text-sm sm:text-base font-bold text-emerald-950 transition-all shadow-sm">${v}</button>`;
+                    }).join('')}
+                  </div>
+                  <div id="gFb" class="mt-4 text-center text-sm font-bold min-h-[24px]"></div>
+                </div>
+              `;
+
+              const btns = container.querySelectorAll('.g-opt');
+              btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  btns.forEach(function (b) { b.disabled = true; });
+                  const val = btn.dataset.val;
+                  const fb = document.getElementById('gFb');
+                  if (val === item.ans) {
+                    score++;
+                    xpEarned += 12;
+                    btn.className = 'p-4 text-left rounded-2xl bg-emerald-600 border-2 border-emerald-700 text-sm sm:text-base font-bold text-white';
+                    fb.innerHTML = '<span class="text-emerald-700">Správne! Skvelé rozhodnutie. (+12 XP)</span>';
+                  } else {
+                    btn.className = 'p-4 text-left rounded-2xl bg-rose-500 border-2 border-rose-600 text-sm sm:text-base font-bold text-white';
+                    btns.forEach(function (b) {
+                      if (b.dataset.val === item.ans) {
+                        b.className = 'p-4 text-left rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-sm sm:text-base font-bold text-emerald-900';
+                      }
+                    });
+                    fb.innerHTML = '<span class="text-rose-600">Nesprávne. Správna odpoveď je zvýraznená zelenou.</span>';
+                  }
+                  current++;
+                  setTimeout(next, 1300);
+                });
+              });
+            }
+            next();
+          }
+        },
+
+        // --- 5. FYZIKA: Prevodník jednotiek ---
+        {
+          id: 'prevodnik-jednotiek',
+          title: 'Prevodník jednotiek',
+          subject: 'fyzika',
+          description: 'Precvič si prevody jednotiek dĺžky (m, km, cm), hmotnosti (g, kg), času (s, min) a rýchlosti (km/h ↔ m/s).',
+          icon: '📏',
+          xpReward: 'až +60 XP',
+          render: function (container, finishCallback) {
+            const BANK = [
+              { val: '2,5 km', unit: 'm', ans: '2500', opts: ['2500', '250', '25 000', '25'] },
+              { val: '350 cm', unit: 'm', ans: '3,5', opts: ['3,5', '35', '0,35', '3500'] },
+              { val: '1,2 m', unit: 'cm', ans: '120', opts: ['120', '12', '1200', '1,20'] },
+              { val: '450 g', unit: 'kg', ans: '0,45', opts: ['0,45', '4,5', '45', '0,045'] },
+              { val: '3 kg', unit: 'g', ans: '3000', opts: ['3000', '300', '30', '30 000'] },
+              { val: '2 min', unit: 's', ans: '120', opts: ['120', '200', '60', '180'] },
+              { val: '180 s', unit: 'min', ans: '3', opts: ['3', '1,8', '6', '2'] },
+              { val: '36 km/h', unit: 'm/s', ans: '10', opts: ['10', '12', '3,6', '100'] },
+              { val: '20 m/s', unit: 'km/h', ans: '72', opts: ['72', '54', '200', '36'] }
+            ];
+            const items = shuffle(BANK).slice(0, 5);
+            let current = 0, score = 0, xpEarned = 0;
+
+            function next() {
+              if (current >= items.length) {
+                return finishCallback({
+                  title: 'Prevodník jednotiek dokončený!',
+                  score: score,
+                  total: items.length,
+                  xpEarned: xpEarned,
+                  replayFn: function () { current = 0; score = 0; xpEarned = 0; next(); }
+                });
+              }
+              const item = items[current];
+              const opts = shuffle(item.opts);
+
+              container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-fade-in">
+                  <div class="flex justify-between text-xs font-bold text-sky-800/70 mb-4">
+                    <span>Kolo ${current + 1} z ${items.length}</span>
+                    <span class="text-sky-700">Skóre: ${score}</span>
+                  </div>
+                  <div class="bg-sky-50 border border-sky-200 rounded-3xl p-8 text-center mb-6">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-2">Preveď na jednotku: ${item.unit}</div>
+                    <div class="text-4xl font-extrabold text-emerald-950">${item.val} = ? ${item.unit}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    ${opts.map(function (v) {
+                      return `<button type="button" data-val="${v}" class="g-opt p-4 rounded-2xl bg-white border-2 border-emerald-200 hover:border-sky-500 hover:bg-sky-50 text-xl font-extrabold text-emerald-950 transition-all shadow-sm">${v} ${item.unit}</button>`;
+                    }).join('')}
+                  </div>
+                  <div id="gFb" class="mt-4 text-center text-sm font-bold min-h-[24px]"></div>
+                </div>
+              `;
+
+              const btns = container.querySelectorAll('.g-opt');
+              btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  btns.forEach(function (b) { b.disabled = true; });
+                  const val = btn.dataset.val;
+                  const fb = document.getElementById('gFb');
+                  if (val === item.ans) {
+                    score++;
+                    xpEarned += 12;
+                    btn.className = 'p-4 rounded-2xl bg-emerald-600 border-2 border-emerald-700 text-xl font-extrabold text-white';
+                    fb.innerHTML = '<span class="text-emerald-700">Správne! (+12 XP)</span>';
+                  } else {
+                    btn.className = 'p-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-xl font-extrabold text-white';
+                    btns.forEach(function (b) {
+                      if (b.dataset.val === item.ans) {
+                        b.className = 'p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-xl font-extrabold text-emerald-900';
+                      }
+                    });
+                    fb.innerHTML = `<span class="text-rose-600">Nesprávne. Správne je ${item.ans} ${item.unit}.</span>`;
+                  }
+                  current++;
+                  setTimeout(next, 1100);
+                });
+              });
+            }
+            next();
+          }
+        },
+
+        // --- 6. FYZIKA: Ohmov zákon & rýchlosť ---
+        {
+          id: 'ohm-a-rychlost',
+          title: 'Ohmov zákon & rýchlosť',
+          subject: 'fyzika',
+          description: 'Jednoduché výpočtové úlohy zo základov fyziky: U = R · I a v = s / t.',
+          icon: '⚡',
+          xpReward: 'až +60 XP',
+          render: function (container, finishCallback) {
+            const BANK = [
+              { q: 'Auto prešlo dráhu 120 km za 2 hodiny. Aká bola jeho priemerná rýchlosť?', ans: '60 km/h', opts: ['60 km/h', '240 km/h', '30 km/h', '122 km/h'] },
+              { q: 'Cyklista ide rýchlosťou 15 km/h po dobu 3 hodín. Akú dráhu prejde?', ans: '45 km', opts: ['45 km', '5 km', '18 km', '30 km'] },
+              { q: 'Bežec zabehol 100 m za 10 s. Aká je jeho rýchlosť?', ans: '10 m/s', opts: ['10 m/s', '1000 m/s', '1 m/s', '20 m/s'] },
+              { q: 'V obvode je odpor R = 5 Ω a preteká ním prúd I = 2 A. Aké je napätie U?', ans: '10 V', opts: ['10 V', '2,5 V', '7 V', '3 V'] },
+              { q: 'Na žiarovke je napätie U = 12 V a prúd I = 3 A. Aký je jej odpor R?', ans: '4 Ω', opts: ['4 Ω', '36 Ω', '9 Ω', '15 Ω'] },
+              { q: 'Napätie zdroja je U = 20 V a odpor spotrebiča R = 4 Ω. Aký prúd I ním preteká?', ans: '5 A', opts: ['5 A', '80 A', '16 A', '24 A'] }
+            ];
+            const items = shuffle(BANK).slice(0, 5);
+            let current = 0, score = 0, xpEarned = 0;
+
+            function next() {
+              if (current >= items.length) {
+                return finishCallback({
+                  title: 'Výpočty dokončené!',
+                  score: score,
+                  total: items.length,
+                  xpEarned: xpEarned,
+                  replayFn: function () { current = 0; score = 0; xpEarned = 0; next(); }
+                });
+              }
+              const item = items[current];
+              const opts = shuffle(item.opts);
+
+              container.innerHTML = `
+                <div class="max-w-xl mx-auto animate-fade-in">
+                  <div class="flex justify-between text-xs font-bold text-sky-800/70 mb-4">
+                    <span>Úloha ${current + 1} z ${items.length}</span>
+                    <span class="text-sky-700">Skóre: ${score}</span>
+                  </div>
+                  <div class="bg-sky-50 border border-sky-200 rounded-3xl p-6 sm:p-8 text-center mb-6">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sky-700 mb-3">Ohmov zákon &amp; rýchlosť</div>
+                    <div class="text-lg sm:text-xl font-extrabold text-emerald-950 leading-snug">${item.q}</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    ${opts.map(function (v) {
+                      return `<button type="button" data-val="${v}" class="g-opt p-4 rounded-2xl bg-white border-2 border-emerald-200 hover:border-sky-500 hover:bg-sky-50 text-lg font-extrabold text-emerald-950 transition-all shadow-sm">${v}</button>`;
+                    }).join('')}
+                  </div>
+                  <div id="gFb" class="mt-4 text-center text-sm font-bold min-h-[24px]"></div>
+                </div>
+              `;
+
+              const btns = container.querySelectorAll('.g-opt');
+              btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                  btns.forEach(function (b) { b.disabled = true; });
+                  const val = btn.dataset.val;
+                  const fb = document.getElementById('gFb');
+                  if (val === item.ans) {
+                    score++;
+                    xpEarned += 12;
+                    btn.className = 'p-4 rounded-2xl bg-emerald-600 border-2 border-emerald-700 text-lg font-extrabold text-white';
+                    fb.innerHTML = '<span class="text-emerald-700">Správne! (+12 XP)</span>';
+                  } else {
+                    btn.className = 'p-4 rounded-2xl bg-rose-500 border-2 border-rose-600 text-lg font-extrabold text-white';
+                    btns.forEach(function (b) {
+                      if (b.dataset.val === item.ans) {
+                        b.className = 'p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-lg font-extrabold text-emerald-900';
+                      }
+                    });
+                    fb.innerHTML = `<span class="text-rose-600">Nesprávne. Správny výsledok je ${item.ans}.</span>`;
+                  }
+                  current++;
+                  setTimeout(next, 1200);
+                });
+              });
+            }
+            next();
+          }
+        }
+      ];
+
+      /* ------------------------------------------------------------------
+       * 4. VYKRESLENIE ROZCESTNÍKA A SPÚŠŤANIE HIER
+       * ------------------------------------------------------------------ */
+      let activeFilter = 'vsetky';
+
+      function renderGamesGrid() {
+        const grid = document.getElementById('gamesGrid');
+        const filtered = activeFilter === 'vsetky'
+          ? GAMES_REGISTRY
+          : GAMES_REGISTRY.filter(function (g) { return g.subject === activeFilter; });
+
+        document.getElementById('gamesCountLabel').textContent =
+          'Zobrazujem ' + filtered.length + ' ' + (filtered.length === 1 ? 'hru' : (filtered.length < 5 ? 'hry' : 'hier')) + ' + portály Testokazi';
+
+        const cardsHTML = filtered.map(function (game) {
+          const meta = subjectMeta(game.subject);
+          return `
+            <article class="game-card bg-white rounded-3xl border border-emerald-200 hover:border-emerald-400 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-3 mb-4">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-2xl">
+                    ${game.icon}
+                  </div>
+                  <div class="flex flex-col items-end gap-1.5">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${meta.cls}">${meta.label}</span>
+                    <span class="text-[11px] font-bold text-emerald-700">${game.xpReward}</span>
+                  </div>
+                </div>
+                <h3 class="text-lg font-extrabold text-emerald-950 mb-1.5">${game.title}</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-5">${game.description}</p>
+              </div>
+              <button type="button" data-game-id="${game.id}"
+                      class="btn-play-game w-full px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                Spustiť hru
+              </button>
+            </article>
+          `;
+        }).join('');
+
+        // Karta Testokazi.sk so zelenými SVG príšerkami
+        const testokaziSkCard = `
+          <article class="game-card bg-gradient-to-br from-emerald-100 via-emerald-50 to-white rounded-3xl border-2 border-emerald-300/80 hover:border-emerald-500 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-emerald-200/80 text-emerald-900 text-[11px] font-bold">
+                  Externý portál
+                </span>
+                <div class="flex -space-x-2">
+                  ${getMonsterSVG(1, 'w-12 h-12')}
+                  ${getMonsterSVG(2, 'w-11 h-11')}
+                </div>
+              </div>
+              <h3 class="text-lg font-extrabold text-emerald-950 mb-1.5">Testokazi.sk – viac príkladov</h3>
+              <p class="text-sm text-emerald-900/80 leading-relaxed mb-3">
+                Na stránke <strong>Testokazi.sk</strong> nájdeš až <strong>12 700 riešených úloh</strong> z matematiky, informatiky a fyziky.
+              </p>
+              <p class="text-[11px] text-emerald-900/65 bg-white/80 border border-emerald-200 rounded-xl px-3 py-2 mb-4">
+                Poznámka: Externý portál môže obsahovať reklamné bloky.
+              </p>
+            </div>
+            <a href="https://testokazi.sk/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition-colors">
+              Prejsť na Testokazi.sk
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </a>
+          </article>
+        `;
+
+        // Karta Testokazi.xyz so zelenou SVG príšerkou
+        const testokaziXyzCard = `
+          <article class="game-card bg-gradient-to-br from-teal-100 via-teal-50 to-white rounded-3xl border-2 border-teal-300/80 hover:border-teal-500 p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="px-2.5 py-1 rounded-full bg-teal-200/80 text-teal-900 text-[11px] font-bold">
+                  Externý portál
+                </span>
+                ${getMonsterSVG(2, 'w-12 h-12')}
+              </div>
+              <h3 class="text-lg font-extrabold text-emerald-950 mb-1.5">Testokazi.xyz</h3>
+              <p class="text-sm text-emerald-900/80 leading-relaxed mb-3">
+                Navštív aj našu druhú stránku <strong>Testokazi.xyz</strong> s ďalšími materiálmi a úlohami na precvičovanie.
+              </p>
+              <p class="text-[11px] text-emerald-900/65 bg-white/80 border border-teal-200 rounded-xl px-3 py-2 mb-4">
+                Poznámka: Externý portál môže obsahovať reklamné bloky.
+              </p>
+            </div>
+            <a href="https://testokazi.xyz/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition-colors">
+              Navštíviť Testokazi.xyz
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+              </svg>
+            </a>
+          </article>
+        `;
+
+        grid.innerHTML = cardsHTML + testokaziSkCard + testokaziXyzCard;
+
+        grid.querySelectorAll('.btn-play-game').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            launchGame(btn.dataset.gameId);
+          });
+        });
+      }
+
+      function launchGame(gameId) {
+        const game = GAMES_REGISTRY.find(function (g) { return g.id === gameId; });
+        if (!game) return;
+
+        document.getElementById('homeView').classList.add('hidden');
+        document.getElementById('gameView').classList.remove('hidden');
+
+        const meta = subjectMeta(game.subject);
+        document.getElementById('activeGameBadge').textContent = meta.label + ' • ' + game.title;
+
+        const container = document.getElementById('gameContainer');
+        game.render(container, function (result) {
+          showFinishScreen(container, result);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function showHome() {
+        document.getElementById('gameView').classList.add('hidden');
+        document.getElementById('homeView').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      /* ------------------------------------------------------------------
+       * 5. INICIALIZÁCIA A EVENT LISTENERS
+       * ------------------------------------------------------------------ */
+      document.getElementById('btnBackHome').addEventListener('click', showHome);
+      document.getElementById('btnLogoHome').addEventListener('click', showHome);
+
+      // Filter predmetov
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            if (b.dataset.filter === activeFilter) {
+              b.className = 'filter-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm';
+            } else {
+              b.className = 'filter-btn px-4 py-2 rounded-full text-sm font-bold transition-all bg-white text-emerald-900 border border-emerald-200 hover:bg-emerald-50';
+            }
+          });
+          renderGamesGrid();
+        });
+      });
+
+      // Reset XP modálne okno
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('btnResetProgress').addEventListener('click', function () {
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('btnCancelReset').addEventListener('click', function () {
+        resetModal.classList.add('hidden');
+      });
+      document.getElementById('btnConfirmReset').addEventListener('click', function () {
+        setXP(0);
+        resetModal.classList.add('hidden');
+      });
+      resetModal.addEventListener('click', function (e) {
+        if (e.target === resetModal) resetModal.classList.add('hidden');
+      });
+
+      // Štart aplikácie
+      updateXPUI();
+      renderGamesGrid();
+    })();
+  </script>
+</body>
+</html>
