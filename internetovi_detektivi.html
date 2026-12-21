@@ -1,555 +1,647 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Internetoví detektívi: Veľká šifra</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #facc15;
-      --green: #22c55e;
-      --red: #ef4444;
-    }
-
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-
-    body {
-      margin: 0;
-      padding: 20px;
-      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 820px;
-      background: var(--card);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    h1 {
-      margin: 0 0 8px 0;
-      font-size: 1.9rem;
-      color: var(--accent);
-      text-align: center;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      margin-bottom: 20px;
-      font-size: 1rem;
-    }
-
-    .cipher-board {
-      background: rgba(15, 23, 42, 0.7);
-      border: 2px dashed rgba(250, 204, 21, 0.4);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 22px;
-      text-align: center;
-    }
-
-    .cipher-title {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--gold);
-      margin-bottom: 10px;
-      font-weight: 700;
-    }
-
-    .cipher-slots {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .slot {
-      width: 34px;
-      height: 40px;
-      border-radius: 8px;
-      background: var(--card-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      transition: all 0.35s ease;
-    }
-
-    .slot.space {
-      width: 14px;
-      background: transparent;
-      border: none;
-    }
-
-    .slot.revealed {
-      background: var(--gold);
-      color: #0f172a;
-      transform: scale(1.08);
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.5);
-    }
-
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .stars { color: var(--gold); font-size: 1.1rem; }
-
-    .question-box {
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 16px;
-      padding: 22px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.2);
-      color: var(--accent);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .q-text {
-      font-size: 1.2rem;
-      line-height: 1.5;
-      margin: 0 0 18px 0;
-    }
-
-    .options {
-      display: grid;
-      gap: 12px;
-    }
-
-    button.option-btn {
-      background: var(--card-light);
-      color: var(--text);
-      border: 2px solid transparent;
-      border-radius: 12px;
-      padding: 14px 18px;
-      text-align: left;
-      font-size: 1.05rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    button.option-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      background: #475569;
-    }
-
-    button.option-btn.correct {
-      background: rgba(34, 197, 94, 0.2);
-      border-color: var(--green);
-      color: #dcfce7;
-    }
-
-    button.option-btn.wrong {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: var(--red);
-      color: #fee2e2;
-    }
-
-    .feedback {
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 12px;
-      display: none;
-      font-size: 1rem;
-      line-height: 1.45;
-    }
-
-    .feedback.show { display: block; }
-    .feedback.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--green); }
-    .feedback.err { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red); }
-
-    .primary-btn {
-      margin-top: 18px;
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #0f172a;
-      font-size: 1.1rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
-    .primary-btn:hover { opacity: 0.92; transform: translateY(-1px); }
-
-    .hidden { display: none; }
-
-    .final-box {
-      text-align: center;
-      padding: 20px 10px;
-    }
-
-    .final-secret {
-      font-size: 2rem;
-      font-weight: 900;
-      color: var(--gold);
-      background: rgba(250, 204, 21, 0.12);
-      border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 18px;
-      margin: 18px 0;
-      letter-spacing: 2px;
-    }
-
-    .big-score {
-      font-size: 1.4rem;
-      margin-bottom: 20px;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>🕵️‍♂️ Internetoví detektívi: Veľká šifra</h1>
-    <div class="subtitle">Vyrieš všetkých 15 misií o hľadaní na internete a odhaľ tajný odkaz!</div>
-
-    <div class="cipher-board">
-      <div class="cipher-title">🔑 Tajná šifra</div>
-      <div class="cipher-slots" id="cipherSlots"></div>
-    </div>
-
-    <div id="startScreen" class="question-box" style="text-align:center;">
-      <p class="q-text">
-        Priprav sa! Za každú úlohu môžeš získať až <strong>3 hviezdičky ⭐</strong> a odomkneš <strong>1 znak tajnej vety</strong>.
-        Na konci urob <strong>screenshot</strong> výsledku a pošli ho do EduPage!
-      </p>
-      <button class="primary-btn" onclick="startGame()">🚀 Spustiť detektívnu misiu</button>
-    </div>
-
-    <div id="gameScreen" class="hidden">
-      <div class="status-bar">
-        <span id="progressText">Misia 1 / 15</span>
-        <span class="stars">⭐ <span id="scoreText">0</span> / 45</span>
-      </div>
-
-      <div class="question-box">
-        <div class="badge" id="qBadge">Kľúčové slová</div>
-        <p class="q-text" id="qText"></p>
-        <div class="options" id="optionsBox"></div>
-        <div class="feedback" id="feedbackBox"></div>
-        <button class="primary-btn hidden" id="nextBtn" onclick="nextQuestion()">Ďalšia misia ➡️</button>
-      </div>
-    </div>
-
-    <div id="endScreen" class="hidden final-box">
-      <h2>🎉 Gratulujem, Majster vyhľadávania!</h2>
-      <p>Podarilo sa ti odhaliť celú tajnú šifru:</p>
-      <div class="final-secret">NECH ŽIJE KÁZIK! ⭐</div>
-      <div class="big-score">Tvoje skóre: <strong><span id="finalScore">0</span> / 45 hviezdičiek ⭐</strong></div>
-      <p style="color: var(--muted);">📸 <strong>Nezabudni urobiť screenshot tejto obrazovky</strong> a pripojiť ho k úlohe v EduPage!</p>
-      <button class="primary-btn" onclick="restartGame()">🔄 Hrať znova</button>
-    </div>
-  </div>
-
-  <script>
-    const SECRET_CHARS = ['N','E','C','H','Ž','I','J','E','K','Á','Z','I','K','!','⭐'];
-    const DISPLAY_TEMPLATE = ['N','E','C','H',' ','Ž','I','J','E',' ','K','Á','Z','I','K','!','⭐'];
-
-    const QUESTIONS = [
-      {
-        badge: "1. Kľúčové slová",
-        q: "Chceš zistiť, koľko meria najvyšší strom na svete. Čo je NAJLEPŠIE napísať do vyhľadávača?",
-        opts: [
-          "Ahoj Google, povedz mi prosím koľko metrov meria najvyšší strom na svete.",
-          "najvyšší strom na svete výška",
-          "stromy v lese"
-        ],
-        correct: 1,
-        tip: "Vyhľadávač nepotrebuje pozdrav ani celé vety – stačia stručné kľúčové slová."
-      },
-      {
-        badge: "2. Presná fráza",
-        q: "Ktoré znamienka použiješ okolo slov, ak chceš, aby ich Google našiel PRESNE v tomto poradí?",
-        opts: [
-          "Zátvorky ( )",
-          "Úvodzovky \" \"",
-          "Výkričníky ! !"
-        ],
-        correct: 1,
-        tip: "Úvodzovky \" \" prikážu vyhľadávaču hľadať presnú zhodu celej frázy."
-      },
-      {
-        badge: "3. Reklama",
-        q: "Pri vyhľadávaní sa úplne hore zobrazí výsledok s nápisom „Sponzorované“. Čo to znamená?",
-        opts: [
-          "Je to najlepšia školská encyklopédia.",
-          "Firma si zaplatila, aby jej reklama bola úplne hore.",
-          "Táto stránka je úplne zadarmo a bez reklám."
-        ],
-        correct: 1,
-        tip: "Označené „Sponzorované“ alebo „Reklama“ sú platené odkazy firiem."
-      },
-      {
-        badge: "4. Zákaz slova",
-        q: "Hľadáš informácie o zvierati „jaguár“, ale nechceš vidieť autá značky Jaguar. Čo napíšeš?",
-        opts: [
-          "jaguár +auto",
-          "jaguár -auto",
-          "jaguár *auto"
-        ],
-        correct: 1,
-        tip: "Znamienko mínus (-) pred slovom vyradí z výsledkov stránky, ktoré dané slovo obsahujú."
-      },
-      {
-        badge: "5. Overovanie faktov",
-        q: "Na prvej stránke si našiel šokujúcu správu, že „psy vedia lietať“. Ako postupuje dobrý detektív?",
-        opts: [
-          "Hneď ju pošle všetkým kamarátom.",
-          "Overí si ju aspoň na dvoch ďalších dôveryhodných stránkach.",
-          "Uverí jej, lebo má pekný obrázok."
-        ],
-        correct: 1,
-        tip: "Vždy si neobyčajné tvrdenia over na viacerých nezávislých a dôveryhodných weboch."
-      },
-      {
-        badge: "6. Obrázky",
-        q: "Chceš nájsť len fotku orla skalného, nie dlhý článok. Na ktorú záložku v Googli klikneš?",
-        opts: [
-          "Mapy",
-          "Obrázky",
-          "Nákupy"
-        ],
-        correct: 1,
-        tip: "Záložka Obrázky ti okamžite zobrazí iba fotografie a ilustrácie."
-      },
-      {
-        badge: "7. Koncovky stránok",
-        q: "Ktorá z týchto webových stránok má slovenskú koncovku?",
-        opts: [
-          "www.priroda.com",
-          "www.priroda.sk",
-          "www.priroda.de"
-        ],
-        correct: 1,
-        tip: "Koncovka .sk patrí Slovensku (.de je Nemecko, .com je medzinárodná)."
-      },
-      {
-        badge: "8. Kľúčové slová",
-        q: "Chceš si prečítať recept na palacinky bez mlieka. Ktoré vyhľadávanie je najpresnejšie?",
-        opts: [
-          "chcel by som si dnes upiecť sladké jedlo",
-          "recept palacinky bez mlieka",
-          "mlieko v obchode"
-        ],
-        correct: 1,
-        tip: "Vymenovanie hlavných slov bez zbytočných omáčok nájde najpresnejší recept."
-      },
-      {
-        badge: "9. Bezpečnosť",
-        q: "Počas hľadania referátu ti vyskočí okno: „VYHRAL SI NOVÝ iPHONE! Klikni sem!“. Čo urobíš?",
-        opts: [
-          "Rýchlo naň kliknem a zadám adresu.",
-          "Okno zatvorím (krížikom X), je to pravdepodobne podvod.",
-          "Stiahnem si odtiaľ program."
-        ],
-        correct: 1,
-        tip: "Takéto vyskakovacie okná sú takmer vždy podvod alebo reklama so škodlivým kódom."
-      },
-      {
-        badge: "10. Wikipédia a zdroje",
-        q: "Prečo by si si mal do školského projektu dávať pozor a čítať aj iné stránky než len Wikipédiu?",
-        opts: [
-          "Lebo Wikipédiu môže upravovať skoro ktokoľvek a občas tam môže byť chyba.",
-          "Lebo Wikipédia je len v angličtine.",
-          "Lebo používanie Wikipédie je zakázané."
-        ],
-        correct: 0,
-        tip: "Wikipédia je skvelý štart, ale vždy je dobré skontrolovať fakty aj z iného zdroja."
-      },
-      {
-        badge: "11. Pravopis",
-        q: "Urobil si pri písaní do vyhľadávača malú chybu (napr. „hrrad“). Čo sa stane?",
-        opts: [
-          "Počítač sa vypne.",
-          "Vyhľadávač ti často sám navrhne správny tvar („hrad“).",
-          "Google ťa zablokuje."
-        ],
-        correct: 1,
-        tip: "Moderné vyhľadávače dokážu opraviť preklepy a spýtať sa „Mali ste na mysli...?“."
-      },
-      {
-        badge: "12. Súbory",
-        q: "Ak chceš nájsť pracovný list na stiahnutie vo formáte PDF, čo dopíšeš za kľúčové slovo?",
-        opts: [
-          "filetype:pdf",
-          "color:red",
-          "music:on"
-        ],
-        correct: 0,
-        tip: "Príkaz filetype:pdf vyhľadá priamo dokumenty vo formáte PDF."
-      },
-      {
-        badge: "13. Bezpečné heslo",
-        q: "Chceš si vytvoriť účet na vzdelávacom webe. Ktoré heslo je najbezpečnejšie?",
-        opts: [
-          "123456",
-          "M0jPes!R3x9",
-          "ferko"
-        ],
-        correct: 1,
-        tip: "Silné heslo kombinuje veľké a malé písmená, čísla a špeciálne znaky."
-      },
-      {
-        badge: "14. Zámok v prehliadači",
-        q: "Čo zvyčajne znamená malá ikona zámku (alebo https://) pred adresou webovej stránky?",
-        opts: [
-          "Že spojenie medzi tvojím počítačom a stránkou je šifrované (bezpečnejšie).",
-          "Že je stránka zamknutá a nedá sa otvoriť.",
-          "Že na stránke sú len hry."
-        ],
-        correct: 0,
-        tip: "HTTPS a ikona zámku pomáhajú chrániť tvoje údaje pri prenose cez internet."
-      },
-      {
-        badge: "15. Posledná misia!",
-        q: "Kto je skutočným autorom projektu, ak si stiahneš obrázok z internetu a dáš ho do svojej prezentácie?",
-        opts: [
-          "Ja, lebo som si ho stiahol.",
-          "Pôvodný tvorca (autor) obrázka – mal by som uviesť zdroj.",
-          "Google."
-        ],
-        correct: 1,
-        tip: "Rešpektujeme autorské práva – pri prevzatých obrázkoch a textoch uvádzame zdroj."
-      }
-    ];
-
-    let currentIdx = 0;
-    let totalScore = 0;
-    let attemptsOnCurrent = 0;
-    let revealedCount = 0;
-
-    function buildCipherBoard() {
-      const box = document.getElementById('cipherSlots');
-      box.innerHTML = '';
-      let secretIndex = 0;
-      DISPLAY_TEMPLATE.forEach(ch => {
-        const div = document.createElement('div');
-        if (ch === ' ') {
-          div.className = 'slot space';
-        } else {
-          div.className = 'slot';
-          div.dataset.sidx = secretIndex;
-          div.textContent = ch;
-          if (secretIndex < revealedCount) {
-            div.classList.add('revealed');
-          }
-          secretIndex++;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internetoví detektívi: Veľká šifra | TESTOKAZI - EDUHRY</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #4c1d95 100%);
+            min-height: 100vh;
         }
-        box.appendChild(div);
-      });
-    }
+        h1, h2, .font-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pop {
+            animation: pop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.75); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .cipher-slot {
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .cipher-unlocked {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1e1b4b;
+            border-color: #fef08a;
+            transform: scale(1.08);
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.7);
+        }
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-center p-3 sm:p-6">
 
-    function startGame() {
-      document.getElementById('startScreen').classList.add('hidden');
-      document.getElementById('gameScreen').classList.remove('hidden');
-      currentIdx = 0;
-      totalScore = 0;
-      revealedCount = 0;
-      buildCipherBoard();
-      loadQuestion();
-    }
+    <!-- Canvas pre konfety na víťaznej obrazovke -->
+    <canvas id="confetti-canvas"></canvas>
 
-    function loadQuestion() {
-      attemptsOnCurrent = 0;
-      const q = QUESTIONS[currentIdx];
-      document.getElementById('progressText').textContent = `Misia ${currentIdx + 1} / ${QUESTIONS.length}`;
-      document.getElementById('scoreText').textContent = totalScore;
-      document.getElementById('qBadge').textContent = q.badge;
-      document.getElementById('qText').textContent = q.q;
+    <!-- Nenápadný navigačný odkaz späť na hlavný portál -->
+    <div class="w-full max-w-3xl mb-3 flex items-center justify-start relative z-10">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur border border-white/25 transition">
+            ← Späť na TESTOKAZI - EDUHRY
+        </a>
+    </div>
 
-      const optionsBox = document.getElementById('optionsBox');
-      optionsBox.innerHTML = '';
-      q.opts.forEach((optText, i) => {
-        const btn = document.createElement('button');
-        btn.className = 'option-btn';
-        btn.textContent = optText;
-        btn.onclick = () => checkAnswer(i, btn);
-        optionsBox.appendChild(btn);
-      });
+    <!-- Hlavný kontajner hry -->
+    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border-4 border-indigo-200/80 overflow-hidden relative z-10">
 
-      const fb = document.getElementById('feedbackBox');
-      fb.className = 'feedback';
-      fb.innerHTML = '';
-      document.getElementById('nextBtn').classList.add('hidden');
-    }
+        <!-- Horná lišta so skóre a zlatou tabuľou tajnej šifry -->
+        <div id="top-bar" class="hidden bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-800 text-white px-4 sm:px-6 py-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 font-bold text-sm sm:text-base">
+                    <span class="text-lg">🕵️‍♂️</span>
+                    <span id="mission-indicator">Misia 1 / 15</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="index.html" class="hidden sm:inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full text-xs font-bold border border-white/20 transition">
+                        ← Späť na TESTOKAZI - EDUHRY
+                    </a>
+                    <div class="bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-sm font-bold flex items-center gap-1.5 border border-white/25">
+                        <span>⭐</span>
+                        <span id="score-display">0</span><span class="text-indigo-200 text-xs">/ 45</span>
+                    </div>
+                </div>
+            </div>
 
-    function checkAnswer(selected, btn) {
-      const q = QUESTIONS[currentIdx];
-      const fb = document.getElementById('feedbackBox');
-      const allBtns = document.querySelectorAll('.option-btn');
+            <!-- Zlatá tabuľa tajnej šifry (15 dielikov: NECH ŽIJE KÁZIK! ⭐) -->
+            <div class="bg-indigo-950/60 border border-amber-400/40 rounded-2xl p-2.5 sm:p-3 mb-3">
+                <div class="text-[11px] uppercase tracking-widest text-amber-300 font-bold text-center mb-1.5">
+                    🔐 Tajná šifra (15 dielikov)
+                </div>
+                <div id="cipher-bar" class="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
+                    <!-- Generované cez JavaScript -->
+                </div>
+            </div>
 
-      if (selected === q.correct) {
-        btn.classList.add('correct');
-        allBtns.forEach(b => b.disabled = true);
+            <!-- Progress bar -->
+            <div class="w-full bg-indigo-950/70 h-2.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-gradient-to-r from-amber-400 to-emerald-400 h-full transition-all duration-500 rounded-full" style="width: 6.6%"></div>
+            </div>
+        </div>
 
-        const earned = Math.max(1, 3 - attemptsOnCurrent);
-        totalScore += earned;
-        document.getElementById('scoreText').textContent = totalScore;
+        <!-- Obsahová časť -->
+        <div class="p-5 sm:p-8">
 
-        revealedCount = currentIdx + 1;
-        buildCipherBoard();
+            <!-- 1. ÚVODNÁ OBRAZOVKA -->
+            <div id="screen-start" class="text-center fade-in py-2">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-amber-100 to-indigo-100 text-5xl mb-4 shadow-inner border-2 border-indigo-100">
+                    🕵️‍♀️
+                </div>
+                <div class="inline-block bg-purple-100 text-purple-800 font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                    Informatika • 5. ročník
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-bold text-indigo-900 mb-3 tracking-tight">
+                    Internetoví detektívi:<br>
+                    <span class="text-amber-500">Veľká šifra</span>
+                </h1>
+                <p class="text-slate-600 text-base sm:text-lg mb-6 max-w-lg mx-auto leading-relaxed">
+                    Čaká ťa <strong class="text-indigo-700">15 detektívnych misií</strong> o hľadaní na internete! Za každú správnu odpoveď získaš až <strong>3 hviezdičky</strong> a odomkneš <strong>1 znak tajnej vety</strong>.
+                </p>
 
-        fb.className = 'feedback show ok';
-        fb.innerHTML = `✅ <strong>Výborne! (+${earned} ⭐)</strong> Odomkol si znak <strong>„${SECRET_CHARS[currentIdx]}“</strong>!<br>${q.tip}`;
-        document.getElementById('nextBtn').classList.remove('hidden');
-      } else {
-        attemptsOnCurrent++;
-        btn.classList.add('wrong');
-        btn.disabled = true;
-        fb.className = 'feedback show err';
-        fb.innerHTML = `❌ <strong>Skús to ešte raz!</strong> Pozorne si prečítaj zadanie.`;
-      }
-    }
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 text-xs sm:text-sm font-bold text-slate-700">
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3">
+                        <div class="text-xl mb-1">🔑</div>Kľúčové slová
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xl mb-1">❝❞</div>Úvodzovky a -
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <div class="text-xl mb-1">🚫</div>Reklamy a weby
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3">
+                        <div class="text-xl mb-1">🔒</div>Bezpečnosť
+                    </div>
+                </div>
 
-    function nextQuestion() {
-      currentIdx++;
-      if (currentIdx < QUESTIONS.length) {
-        loadQuestion();
-      } else {
-        document.getElementById('gameScreen').classList.add('hidden');
-        document.getElementById('endScreen').classList.remove('hidden');
-        document.getElementById('finalScore').textContent = totalScore;
-      }
-    }
+                <button onclick="startGame()" class="w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 active:scale-95 text-white font-bold text-lg rounded-2xl shadow-lg shadow-indigo-200 transition-all cursor-pointer">
+                    Začať veľkú misiu 🚀
+                </button>
+            </div>
 
-    function restartGame() {
-      document.getElementById('endScreen').classList.add('hidden');
-      startGame();
-    }
+            <!-- 2. HRACIA OBRAZOVKA -->
+            <div id="screen-mission" class="hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="m-badge" class="inline-block bg-indigo-100 text-indigo-800 font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full">
+                        Misia 1
+                    </span>
+                    <span id="m-stars-hint" class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+                        Za 1. pokus: ⭐⭐⭐
+                    </span>
+                </div>
 
-    buildCipherBoard();
-  </script>
+                <h2 id="m-title" class="text-2xl font-bold text-slate-800 mb-3">
+                    Názov misie
+                </h2>
+
+                <div id="m-description" class="text-slate-600 text-base mb-5 leading-relaxed">
+                    Text úlohy...
+                </div>
+
+                <!-- Zoznam možností -->
+                <div id="m-options" class="space-y-3"></div>
+
+                <!-- Okamžitá spätná väzba -->
+                <div id="m-feedback" class="hidden mt-5 p-4 rounded-2xl font-semibold border-2 leading-relaxed"></div>
+
+                <!-- Tlačidlo pokračovať -->
+                <div id="next-container" class="hidden mt-6 text-right">
+                    <button id="next-btn" onclick="goToNextMission()" class="w-full sm:w-auto px-7 py-3.5 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-bold rounded-2xl shadow-md transition cursor-pointer">
+                        Ďalšia misia ➜
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. VÍŤAZNÁ OBRAZOVKA -->
+            <div id="screen-victory" class="hidden text-center pop py-2">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-amber-100 text-5xl mb-3 shadow-inner border-4 border-amber-200">
+                    🏆
+                </div>
+                <div id="victory-rank" class="inline-block bg-gradient-to-r from-amber-400 to-yellow-300 text-indigo-950 font-extrabold text-xs sm:text-sm uppercase tracking-widest px-4 py-1.5 rounded-full mb-3 shadow">
+                    Odznak: Majster vyhľadávania
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-indigo-900 mb-2">
+                    Šifra je rozlúštená!
+                </h2>
+                <p class="text-slate-600 mb-5 text-base">
+                    Gratulujeme! Zvládol si všetkých 15 misií a odhalil si celý tajný odkaz:
+                </p>
+
+                <!-- Odhalený tajný odkaz -->
+                <div class="bg-gradient-to-br from-indigo-950 via-indigo-900 to-purple-900 text-white rounded-3xl p-5 sm:p-7 mb-6 shadow-xl border-2 border-amber-400/70">
+                    <div class="text-xs uppercase tracking-widest text-amber-300 mb-3 font-bold">
+                        🔓 Odhalená veľká šifra
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 text-2xl sm:text-4xl font-extrabold font-title tracking-wide">
+                        <span class="text-amber-300">NECH</span>
+                        <span class="text-emerald-300">ŽIJE</span>
+                        <span class="text-yellow-300">KÁZIK!</span>
+                        <span class="text-3xl sm:text-4xl">⭐</span>
+                    </div>
+                </div>
+
+                <!-- Skóre a XP body pripočítané na portál -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-5">
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 inline-flex items-center gap-4">
+                        <span class="text-3xl">⭐</span>
+                        <div class="text-left">
+                            <div class="text-xs font-bold text-amber-800 uppercase tracking-wider">Tvoje skóre</div>
+                            <div class="text-2xl font-extrabold text-slate-800"><span id="final-score">0</span> / 45 hviezdičiek</div>
+                        </div>
+                    </div>
+                    <div id="xp-earned-badge" class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 inline-flex items-center gap-3 text-emerald-900 font-extrabold text-base sm:text-lg">
+                        <span class="text-2xl">✨</span>
+                        <span id="xp-earned-text">+0 XP pripočítaných na portál!</span>
+                    </div>
+                </div>
+
+                <!-- Pokyn na EduPage -->
+                <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 mb-6 text-sm sm:text-base text-blue-950 max-w-lg mx-auto">
+                    📸 <strong>Dôležité:</strong> Urob <strong>screenshot (snímku obrazovky)</strong> tohto výsledku a pripoj ho ako odpoveď k úlohe v <strong>EduPage</strong>!
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <button onclick="startGame()" class="w-full sm:w-auto px-9 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 active:scale-95 text-white font-bold text-base rounded-2xl shadow-lg transition cursor-pointer">
+                        🔄 Hrať znova
+                    </button>
+                    <a href="index.html" class="w-full sm:w-auto px-9 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-base rounded-2xl shadow-lg transition inline-flex items-center justify-center">
+                        ← Späť na TESTOKAZI - EDUHRY
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 15 znakov tajného odkazu: "NECH ŽIJE KÁZIK! ⭐" (KÁZIK s dlhým Á a krátkym I)
+        const cipherLetters = ['N', 'E', 'C', 'H', 'Ž', 'I', 'J', 'E', 'K', 'Á', 'Z', 'I', 'K', '!', '⭐'];
+
+        // 15 interaktívnych misií
+        const missions = [
+            {
+                badge: 'Misia 1 • Kľúčové slová',
+                title: 'Zákaz dlhých viet! 🔑',
+                description: 'Chceš zistiť, koľko meria najvyšší strom na svete. Čo je <strong>NAJLEPŠIE</strong> napísať do vyhľadávača?',
+                options: [
+                    { text: 'A) Ahoj Google, povedz mi prosím, koľko metrov meria najvyšší strom na svete.', correct: false, hint: 'Vyhľadávač nepotrebuje pozdrav ani dlhú vetu. Skús kratšie kľúčové slová.' },
+                    { text: 'B) najvyšší strom na svete výška', correct: true, msg: 'Výborne! Stačia 3–4 presné kľúčové slová bez zbytočných spojok.' },
+                    { text: 'C) stromy v lese', correct: false, hint: 'To je príliš všeobecné – nevie, že hľadáš výšku najvyššieho stromu.' }
+                ]
+            },
+            {
+                badge: 'Misia 2 • Úvodzovky',
+                title: 'Presná fráza v úvodzovkách ❝❞',
+                description: 'Ktoré znamienka dáš okolo slov, ak chceš, aby ich vyhľadávač našiel <strong>PRESNE vedľa seba v tomto poradí</strong>?',
+                options: [
+                    { text: 'A) Zátvorky ( )', correct: false, hint: 'Zátvorky vo vyhľadávači nefungujú na presnú frázu.' },
+                    { text: 'B) Úvodzovky " "', correct: true, msg: 'Presne tak! Úvodzovky " " prikážu vyhľadávaču nájsť presnú zhodu celej frázy.' },
+                    { text: 'C) Výkričníky ! !', correct: false, hint: 'Výkričníky na presné vyhľadávanie neslúžia.' }
+                ]
+            },
+            {
+                badge: 'Misia 3 • Reklamy',
+                title: 'Pasca zvaná Sponzorované 🚫',
+                description: 'Pri vyhľadávaní sa úplne hore zobrazí výsledok s nápisom <strong>„Sponzorované“</strong>. Čo to znamená?',
+                options: [
+                    { text: 'A) Je to najlepšia školská encyklopédia.', correct: false, hint: 'Nie – encyklopédie bývajú až pod reklamami.' },
+                    { text: 'B) Firma si zaplatila, aby jej reklama bola úplne hore.', correct: true, msg: 'Skvelý postreh! Odkazy označené ako „Sponzorované“ alebo „Reklama“ sú platené reklamy.' },
+                    { text: 'C) Stránka je zablokovaná.', correct: false, hint: 'Stránka funguje, len si za prvé miesto zaplatila.' }
+                ]
+            },
+            {
+                badge: 'Misia 4 • Znamienko mínus',
+                title: 'Ako vyradiť neželané slovo? ➖',
+                description: 'Hľadáš na referát zviera <strong>jaguár</strong>, ale stále ti ukazuje <strong>autá</strong> značky Jaguar. Čo napíšeš do vyhľadávača?',
+                options: [
+                    { text: 'A) jaguár +auto', correct: false, hint: 'Znamienko plus by tam autá práve pridalo.' },
+                    { text: 'B) jaguár -auto', correct: true, msg: 'Paráda! Znamienko mínus (-) pred slovom vyradí z výsledkov stránky so slovom „auto“.' },
+                    { text: 'C) jaguár *auto', correct: false, hint: 'Hviezdička neslúži na vyradenie slova.' }
+                ]
+            },
+            {
+                badge: 'Misia 5 • Overovanie faktov',
+                title: 'Detektor klamstiev 🔎',
+                description: 'Na prvej stránke si našiel šokujúcu správu, že <strong>„psy vedia lietať“</strong>. Ako postupuje správny detektív?',
+                options: [
+                    { text: 'A) Hneď ju pošle všetkým kamarátom.', correct: false, hint: 'Nikdy neposielaj neoverené správy ďalej!' },
+                    { text: 'B) Overí si ju aspoň na dvoch ďalších dôveryhodných stránkach.', correct: true, msg: 'Výborne! Vždy si neobyčajné tvrdenia over z viacerých spoľahlivých zdrojov.' },
+                    { text: 'C) Uverí jej, lebo má pekný obrázok.', correct: false, hint: 'Pekný obrázok sa dá ľahko upraviť alebo vytvoriť umelou inteligenciou.' }
+                ]
+            },
+            {
+                badge: 'Misia 6 • Filtre vyhľadávania',
+                title: 'Kde nájsť iba fotku? 🖼️',
+                description: 'Chceš nájsť peknú fotku <strong>orla skalného</strong> do prezentácie, nie dlhý článok. Na ktorú záložku v Googli klikneš?',
+                options: [
+                    { text: 'A) Mapy', correct: false, hint: 'V Mapách nájdeš ulice a mestá, nie fotku orla.' },
+                    { text: 'B) Obrázky', correct: true, msg: 'Správne! Záložka „Obrázky“ ti okamžite zobrazí iba fotografie a ilustrácie.' },
+                    { text: 'C) Nákupy', correct: false, hint: 'V Nákupoch sa zobrazujú produkty z e-shopov.' }
+                ]
+            },
+            {
+                badge: 'Misia 7 • Koncovky domén',
+                title: 'Slovenská adresa webu 🇸🇰',
+                description: 'Ktorá z týchto webových stránok má <strong>slovenskú koncovku</strong> (doménu)?',
+                options: [
+                    { text: 'A) www.priroda.com', correct: false, hint: 'Koncovka .com je medzinárodná (commercial).' },
+                    { text: 'B) www.priroda.sk', correct: true, msg: 'Presne tak! Koncovka .sk patrí Slovensku (.de je Nemecko).' },
+                    { text: 'C) www.priroda.de', correct: false, hint: 'Koncovka .de patrí Nemecku.' }
+                ]
+            },
+            {
+                badge: 'Misia 8 • Kľúčové slová',
+                title: 'Rýchly recept 🥞',
+                description: 'Chceš si nájsť recept na <strong>palacinky bez mlieka</strong>. Ktoré vyhľadávanie je najpresnejšie?',
+                options: [
+                    { text: 'A) chcel by som si dnes upiecť sladké jedlo', correct: false, hint: 'Je to príliš všeobecné a chýbajú tam kľúčové slová.' },
+                    { text: 'B) recept palacinky bez mlieka', correct: true, msg: 'Super! Presné kľúčové slová bez zbytočných omáčok nájdu najlepší výsledok.' },
+                    { text: 'C) mlieko v obchode', correct: false, hint: 'Takto by si našiel iba ceny mlieka v potravinách.' }
+                ]
+            },
+            {
+                badge: 'Misia 9 • Bezpečnosť',
+                title: 'Pozor na podvodné okná! ⚠️',
+                description: 'Počas hľadania referátu ti vyskočí blikajúce okno: <strong>„VYHRAL SI NOVÝ iPHONE! Klikni sem!“</strong> Čo urobíš?',
+                options: [
+                    { text: 'A) Rýchlo kliknem a zadám svoju adresu.', correct: false, hint: 'Pozor! Je to klasický internetový podvod – zadarmo ti nikto mobil nedá.' },
+                    { text: 'B) Okno zatvorím krížikom (X), je to pravdepodobne podvod.', correct: true, msg: 'Výborne! Vyskakovacie výherné okná vždy zatvor a nič do nich nezadávaj.' },
+                    { text: 'C) Stiahnem si odtiaľ ponúkaný program.', correct: false, hint: 'Takýto program môže obsahovať vírus.' }
+                ]
+            },
+            {
+                badge: 'Misia 10 • Wikipédia a zdroje',
+                title: 'Dá sa Wikipédii vždy veriť? 📚',
+                description: 'Prečo by si si mal do školského projektu dávať pozor a overovať fakty aj inde než len na Wikipédii?',
+                options: [
+                    { text: 'A) Lebo ju môže upravovať skoro ktokoľvek a občas tam môže byť chyba.', correct: true, msg: 'Máš pravdu! Wikipédia je skvelý štart, ale fakty si vždy over aj z iného zdroja.' },
+                    { text: 'B) Lebo Wikipédia je len v angličtine.', correct: false, hint: 'Wikipédia má aj veľkú slovenskú verziu.' },
+                    { text: 'C) Lebo používanie Wikipédie je zakázané.', correct: false, hint: 'Nie je zakázaná, len ju treba používať rozumne.' }
+                ]
+            },
+            {
+                badge: 'Misia 11 • Pravopis',
+                title: 'Preklep vo vyhľadávači ⌨️',
+                description: 'Pri rýchlom písaní si urobil malú chybu (napr. napísal si <strong>„hrrad“</strong> namiesto „hrad“). Čo sa stane?',
+                options: [
+                    { text: 'A) Počítač sa vypne.', correct: false, hint: 'Počítač sa kvôli preklepu určite nevypne.' },
+                    { text: 'B) Vyhľadávač ti často sám navrhne správny tvar („hrad“).', correct: true, msg: 'Presne! Moderné vyhľadávače dokážu opraviť preklepy a spýtať sa „Mali ste na mysli...?“.' },
+                    { text: 'C) Google ťa zablokuje.', correct: false, hint: 'Vyhľadávač ťa kvôli chybe v slove nezablokuje.' }
+                ]
+            },
+            {
+                badge: 'Misia 12 • Typ súboru',
+                title: 'Hľadanie PDF dokumentu 📄',
+                description: 'Chceš nájsť pracovný list na stiahnutie vo formáte <strong>PDF</strong>. Ktorý príkaz dopíšeš za kľúčové slovo?',
+                options: [
+                    { text: 'A) filetype:pdf', correct: true, msg: 'Výborne! Príkaz filetype:pdf vyhľadá priamo dokumenty vo formáte PDF.' },
+                    { text: 'B) color:red', correct: false, hint: 'Takýto príkaz na PDF súbory neexistuje.' },
+                    { text: 'C) music:on', correct: false, hint: 'To nie je príkaz pre typ súboru.' }
+                ]
+            },
+            {
+                badge: 'Misia 13 • Bezpečné heslo',
+                title: 'Ktoré heslo je najsilnejšie? 🔐',
+                description: 'Vytváraš si účet na vzdelávacom webe. Ktoré z týchto hesiel je pre hekera najťažšie uhádnuť?',
+                options: [
+                    { text: 'A) 123456', correct: false, hint: 'Toto je najbežnejšie a najslabšie heslo na svete.' },
+                    { text: 'B) M0jPes!R3x9', correct: true, msg: 'Super! Silné heslo kombinuje veľké a malé písmená, čísla a špeciálne znaky.' },
+                    { text: 'C) ferko', correct: false, hint: 'Krátke krstné meno sa dá uhádnuť za pár sekúnd.' }
+                ]
+            },
+            {
+                badge: 'Misia 14 • HTTPS a zámok',
+                title: 'Zámok pred adresou webu 🔒',
+                description: 'Čo zvyčajne znamená malá ikona <strong>zámku</strong> (alebo <strong>https://</strong>) pred adresou webovej stránky?',
+                options: [
+                    { text: 'A) Že spojenie medzi tvojím počítačom a stránkou je šifrované (bezpečnejšie).', correct: true, msg: 'Správne! HTTPS a zámok pomáhajú chrániť tvoje údaje pri prenose cez internet.' },
+                    { text: 'B) Že je stránka zamknutá a nedá sa otvoriť.', correct: false, hint: 'Nie – stránku môžeš normálne prezerať.' },
+                    { text: 'C) Že sú na stránke len počítačové hry.', correct: false, hint: 'Zámok nesúvisí s tým, či sú na stránke hry.' }
+                ]
+            },
+            {
+                badge: 'Misia 15 • Veľké finále!',
+                title: 'Autorské práva a zdroje ©️',
+                description: 'Stiahol si pekný obrázok z internetu a dal ho do svojej prezentácie. <strong>Kto je jeho skutočným autorom?</strong>',
+                options: [
+                    { text: 'A) Ja, lebo som si ho stiahol.', correct: false, hint: 'Stiahnutím sa nestávaš autorom obrázka.' },
+                    { text: 'B) Pôvodný tvorca (autor) obrázka – mal by som uviesť zdroj.', correct: true, msg: 'Bravó! Rešpektujeme autorské práva a pri prevzatých obrázkoch vždy uvádzame zdroj.' },
+                    { text: 'C) Google.', correct: false, hint: 'Google je len vyhľadávač, obrázky nevytvára.' }
+                ]
+            }
+        ];
+
+        // Stav hry
+        let currentIdx = 0;
+        let score = 0;
+        let attemptsOnCurrent = 0;
+        let unlockedCount = 0;
+
+        // Vykreslenie zlatej tabule tajnej šifry: NECH | ŽIJE | KÁZIK! | ⭐
+        function renderCipherBar() {
+            const bar = document.getElementById('cipher-bar');
+            bar.innerHTML = '';
+
+            const groups = [
+                { start: 0, end: 4 },   // NECH
+                { start: 4, end: 8 },   // ŽIJE
+                { start: 8, end: 14 },  // KÁZIK!
+                { start: 14, end: 15 }  // ⭐
+            ];
+
+            groups.forEach((group, gIdx) => {
+                const wordDiv = document.createElement('div');
+                wordDiv.className = 'flex items-center gap-1';
+
+                for (let i = group.start; i < group.end; i++) {
+                    const slot = document.createElement('span');
+                    const isUnlocked = i < unlockedCount;
+                    slot.className = `cipher-slot w-6 h-7 sm:w-8 sm:h-9 flex items-center justify-center rounded-lg border text-xs sm:text-sm font-extrabold ${
+                        isUnlocked
+                            ? 'cipher-unlocked'
+                            : 'bg-indigo-900/80 border-indigo-500/40 text-indigo-300/60'
+                    }`;
+                    slot.textContent = isUnlocked ? cipherLetters[i] : '•';
+                    wordDiv.appendChild(slot);
+                }
+
+                bar.appendChild(wordDiv);
+
+                if (gIdx < groups.length - 1) {
+                    const spacer = document.createElement('span');
+                    spacer.className = 'w-1.5 sm:w-2.5';
+                    bar.appendChild(spacer);
+                }
+            });
+        }
+
+        function startGame() {
+            stopConfetti();
+            currentIdx = 0;
+            score = 0;
+            unlockedCount = 0;
+            document.getElementById('score-display').textContent = '0';
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+            document.getElementById('top-bar').classList.remove('hidden');
+            document.getElementById('screen-mission').classList.remove('hidden');
+            renderCipherBar();
+            loadMission(0);
+        }
+
+        function loadMission(index) {
+            const m = missions[index];
+            attemptsOnCurrent = 0;
+
+            document.getElementById('mission-indicator').textContent = `Misia ${index + 1} / 15`;
+            document.getElementById('progress-bar').style.width = `${((index + 1) / 15) * 100}%`;
+            document.getElementById('m-badge').textContent = m.badge;
+            document.getElementById('m-title').textContent = m.title;
+            document.getElementById('m-description').innerHTML = m.description;
+            document.getElementById('m-stars-hint').textContent = 'Za 1. pokus: ⭐⭐⭐';
+
+            const optionsEl = document.getElementById('m-options');
+            optionsEl.innerHTML = '';
+
+            m.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.onclick = () => checkAnswer(btn, opt);
+                btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/70 transition font-bold text-slate-800 text-sm sm:text-base cursor-pointer';
+                btn.textContent = opt.text;
+                optionsEl.appendChild(btn);
+            });
+
+            const fb = document.getElementById('m-feedback');
+            fb.classList.add('hidden');
+            document.getElementById('next-container').classList.add('hidden');
+
+            const screen = document.getElementById('screen-mission');
+            screen.classList.remove('fade-in');
+            void screen.offsetWidth;
+            screen.classList.add('fade-in');
+        }
+
+        function checkAnswer(btn, opt) {
+            const fb = document.getElementById('m-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'bg-rose-50', 'text-rose-900', 'border-rose-300');
+
+            if (opt.correct) {
+                const earnedStars = Math.max(1, 3 - attemptsOnCurrent);
+                score += earnedStars;
+                unlockedCount = currentIdx + 1;
+
+                document.getElementById('score-display').textContent = score;
+                renderCipherBar();
+
+                btn.classList.remove('border-slate-200', 'hover:border-indigo-400', 'hover:bg-indigo-50/70');
+                btn.classList.add('border-emerald-500', 'bg-emerald-50');
+
+                const allBtns = document.getElementById('m-options').querySelectorAll('button');
+                allBtns.forEach(b => {
+                    b.disabled = true;
+                    b.classList.add('cursor-not-allowed');
+                    if (b !== btn) b.classList.add('opacity-60');
+                });
+
+                const unlockedChar = cipherLetters[currentIdx];
+                const starIcons = '⭐'.repeat(earnedStars);
+
+                fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+                fb.innerHTML = `
+                    <div class="text-base sm:text-lg mb-1">✅ ${opt.msg}</div>
+                    <div class="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-emerald-200">
+                        <span class="text-sm font-bold text-emerald-800">Získal si: ${starIcons}</span>
+                        <span class="text-sm font-extrabold text-indigo-900 bg-amber-300 px-3 py-1 rounded-xl shadow-sm">
+                            🔓 Odomknutý znak: ${unlockedChar}
+                        </span>
+                    </div>
+                `;
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.textContent = currentIdx === missions.length - 1 ? 'Odhalenie tajnej šifry 🏆' : 'Ďalšia misia ➜';
+                document.getElementById('next-container').classList.remove('hidden');
+            } else {
+                attemptsOnCurrent++;
+                btn.classList.remove('border-slate-200');
+                btn.classList.add('border-rose-400', 'bg-rose-50', 'shake');
+                btn.disabled = true;
+                setTimeout(() => btn.classList.remove('shake'), 400);
+
+                const nextPossible = Math.max(1, 3 - attemptsOnCurrent);
+                document.getElementById('m-stars-hint').textContent = `Ďalší pokus: ${'⭐'.repeat(nextPossible)}`;
+
+                fb.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-300');
+                fb.innerHTML = `❌ <strong>Skús to ešte raz!</strong> ${opt.hint}`;
+            }
+        }
+
+        function goToNextMission() {
+            currentIdx++;
+            if (currentIdx < missions.length) {
+                loadMission(currentIdx);
+            } else {
+                showVictory();
+            }
+        }
+
+        function showVictory() {
+            // Pripočíta XP body (počet získaných hviezdičiek) do spoločnej pamäte portálu TESTOKAZI - EDUHRY
+            try {
+                const key = 'testokazi_eduhry_xp';
+                const currentXP = parseInt(localStorage.getItem(key) || '0', 10);
+                localStorage.setItem(key, String(currentXP + score));
+            } catch (err) {
+                // Ak je localStorage zablokované, hra pokračuje bez chyby
+            }
+
+            document.getElementById('top-bar').classList.add('hidden');
+            document.getElementById('screen-mission').classList.add('hidden');
+            document.getElementById('screen-victory').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('xp-earned-text').textContent = `+${score} XP pripočítaných na portál!`;
+
+            const rankEl = document.getElementById('victory-rank');
+            if (score >= 40) {
+                rankEl.textContent = '🥇 Odznak: Majster vyhľadávania';
+            } else if (score >= 30) {
+                rankEl.textContent = '🥈 Odznak: Skúsený detektív';
+            } else {
+                rankEl.textContent = '🥉 Odznak: Začínajúci detektív';
+            }
+
+            startConfetti();
+        }
+
+        // Jednoduchá animácia konfiet
+        let confettiAnimId = null;
+        let confettiParticles = [];
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#fbbf24', '#34d399', '#818cf8', '#f472b6', '#60a5fa', '#ffffff'];
+            confettiParticles = [];
+
+            for (let i = 0; i < 120; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 6 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    angle: Math.random() * Math.PI * 2
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    p.y += p.speedY;
+                    p.x += p.speedX;
+                    p.angle += 0.05;
+                    if (p.y > canvas.height) {
+                        p.y = -10;
+                        p.x = Math.random() * canvas.width;
+                    }
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                confettiAnimId = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) {
+                cancelAnimationFrame(confettiAnimId);
+                confettiAnimId = null;
+            }
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
 </body>
 </html>

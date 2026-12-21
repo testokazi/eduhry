@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zlomky | TESTOKAZI - EDUHRY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #12343b;
+      --bg: #e6f3f2;
+      --teal: #0b7285;
+      --or: #e8590c;
+      --good: #2b8a3e;
+      --bad: #c92a2a;
+      --sun: #f59f00;
+      --card: #ffffff;
+      --line: #c3e2e0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 2px 6px rgba(18, 52, 59, 0.06);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-back:hover {
+      border-color: var(--teal);
+      background: #f0fafa;
+      transform: translateY(-1px);
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 12px 30px rgba(18, 52, 59, 0.08);
+    }
+
+    .hero {
+      text-align: center;
+    }
+
+    .teacher-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .speech {
+      background: #f0fafa;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 16px;
+      max-width: 440px;
+      text-align: left;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 auto 20px;
+      max-width: 560px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #2f5b63;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 20px 0 22px;
+      text-align: left;
+    }
+
+    .level-btn {
+      background: #f7fcfb;
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .level-btn:hover {
+      border-color: var(--teal);
+      background: #edf8f8;
+      transform: translateY(-2px);
+    }
+
+    .level-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal);
+    }
+
+    .level-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .level-desc {
+      font-size: 12px;
+      color: #3d6b73;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 16px;
+      border: none;
+      background: var(--teal);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease, background 0.15s ease;
+      box-shadow: 0 4px 12px rgba(11, 114, 133, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: #095c6c;
+      transform: translateY(-1px);
+    }
+
+    .btn-orange {
+      background: var(--or);
+      box-shadow: 0 4px 12px rgba(232, 89, 12, 0.25);
+    }
+
+    .btn-orange:hover {
+      background: #d04e09;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 20px;
+      border-radius: 16px;
+      border: 2px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--teal);
+      background: #f0fafa;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    /* Herná obrazovka */
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2f5b63;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: #d9eeec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--sun));
+      transition: width 0.3s ease;
+    }
+
+    .q-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 8px 0 12px;
+      line-height: 1.35;
+    }
+
+    .visual-box {
+      background: #f6fbfb;
+      border: 2px dashed var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      margin: 12px 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .opt-btn {
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 2px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #eff9f9;
+    }
+
+    .opt-btn.correct {
+      background: #e6f6ea;
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    .opt-btn.wrong {
+      background: #fdecec;
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .ans-input {
+      width: 190px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--line);
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .ans-input:focus {
+      border-color: var(--teal);
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.good { background: #e6f6ea; color: var(--good); border: 2px solid #9bd1a7; }
+    .feedback.bad { background: #fdecec; color: var(--bad); border: 2px solid #f0b2b2; }
+
+    .xp-banner {
+      background: linear-gradient(135deg, #e6f6ea, #f0fafa);
+      border: 2px solid var(--good);
+      color: var(--ink);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin: 16px auto;
+      max-width: 460px;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: #f5fbfb;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 20px;
+      min-width: 130px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Horná lišta s odkazom späť na portál -->
+    <div class="top-nav">
+      <a href="index.html" class="btn-back">← Späť na TESTOKAZI - EDUHRY</a>
+      <div class="score-pill">
+        <span>Body: <span id="ptsLabel">0</span></span>
+        <span>•</span>
+        <span id="stageLabel">5 úrovní / 35 úloh</span>
+      </div>
+    </div>
+
+    <!-- ==================== 1. ÚVODNÁ OBRAZOVKA ==================== -->
+    <section id="screenStart" class="card hero">
+      <div class="teacher-row">
+        <!-- Avatar učiteľa (SVG) -->
+        <svg width="86" height="86" viewBox="0 0 100 100" aria-label="Avatar učiteľa">
+          <circle cx="50" cy="50" r="46" fill="#0b7285" opacity="0.14"/>
+          <circle cx="50" cy="40" r="21" fill="#f7c8a0"/>
+          <path d="M29 36c2-16 40-18 42 0-6-7-15-9-21-9s-15 2-21 9z" fill="#12343b"/>
+          <circle cx="42" cy="40" r="3" fill="#12343b"/>
+          <circle cx="58" cy="40" r="3" fill="#12343b"/>
+          <rect x="36" y="36" width="12" height="8" rx="3" fill="none" stroke="#12343b" stroke-width="2"/>
+          <rect x="52" y="36" width="12" height="8" rx="3" fill="none" stroke="#12343b" stroke-width="2"/>
+          <line x1="48" y1="40" x2="52" y2="40" stroke="#12343b" stroke-width="2"/>
+          <path d="M42 49c4 4 12 4 16 0" fill="none" stroke="#12343b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M24 84c4-18 16-24 26-24s22 6 26 24" fill="#0b7285"/>
+          <path d="M44 60l6 10 6-10" fill="#e8590c"/>
+        </svg>
+        <div class="speech">
+          Ahoj! Pripravil som pre teba <strong>5 úrovní a spolu 35 úloh</strong> zo zlomkov.
+          Za správnu odpoveď na <strong>1. pokus získaš +10 bodov</strong>, na ďalší pokus <strong>+5 bodov</strong>.
+          Na konci sa tvoje body automaticky pripočítajú ako <strong>XP</strong> na portál!
+        </div>
+      </div>
+
+      <h1>Zlomky – veľký tréning</h1>
+      <p class="subtitle">
+        Spusti celú výpravu všetkých 35 úloh od začiatku alebo si vyber konkrétnu úroveň.
+      </p>
+
+      <div class="levels-grid" id="levelsGrid"></div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-primary btn-orange" id="btnStartAll">Spustiť všetkých 35 úloh 🚀</button>
+        <a href="index.html" class="btn-outline">← Späť na TESTOKAZI - EDUHRY</a>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HERNÁ OBRAZOVKA ==================== -->
+    <section id="screenGame" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="levelBadge">Úroveň 1</span>
+          <span id="qCounter">Úloha 1 / 35</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <h2 class="q-title" id="qTitle">Zadanie úlohy</h2>
+      <div class="visual-box" id="visualBox"></div>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="actions-row" style="justify-content: space-between; margin-top: 18px;">
+        <button type="button" class="btn-outline" id="btnQuitToMenu">← Výber úrovní</button>
+        <button type="button" class="btn-primary hidden" id="btnNext">Ďalšia úloha ➜</button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. VÝSLEDKOVÁ OBRAZOVKA ==================== -->
+    <section id="screenEnd" class="card hero hidden">
+      <div style="font-size: 54px; margin-bottom: 6px;">🏆</div>
+      <h1 id="endTitle">Skvelá práca!</h1>
+      <p class="subtitle" id="endSubtitle">Dokončil si tréning zlomkov.</p>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Získané body</div>
+          <div class="stat-val" id="endPts">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Správne na 1. pokus</div>
+          <div class="stat-val" id="endFirstTry">0</div>
+        </div>
+      </div>
+
+      <div class="xp-banner" id="xpBanner">
+        <span>✨</span>
+        <span id="xpAddedText">+0 XP sa pripočítalo do hlavného portálu TESTOKAZI - EDUHRY!</span>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-primary btn-orange" id="btnPlayAgain">🔄 Hrať znova</button>
+        <a href="index.html" class="btn-primary">← Späť na TESTOKAZI - EDUHRY</a>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+       * 1. POMOCNÉ FUNKCIE PRE ZLOMKY (krátenie, základný tvar, kontrola)
+       * --------------------------------------------------------------- */
+      function gcd(a, b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      // Prevedie reťazec "2/4", "1 1/2" alebo "0,5" na desatinnú hodnotu + základný tvar
+      function parseFractionInput(raw) {
+        const s = String(raw || '').trim().replace(/,/g, '.').replace(/\s+/g, ' ');
+        if (!s) return null;
+
+        // Zmiešané číslo napr. "1 1/2"
+        const mix = s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+        if (mix) {
+          const whole = parseInt(mix[1], 10);
+          const num = parseInt(mix[2], 10);
+          const den = parseInt(mix[3], 10);
+          if (den === 0) return null;
+          const sign = whole < 0 ? -1 : 1;
+          const impNum = sign * (Math.abs(whole) * den + num);
+          const g = gcd(impNum, den);
+          return { val: impNum / den, num: impNum / g, den: den / g, raw: s };
+        }
+
+        // Zlomok napr. "3/4"
+        const frac = s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+        if (frac) {
+          const num = parseInt(frac[1], 10);
+          const den = parseInt(frac[2], 10);
+          if (den === 0) return null;
+          const g = gcd(num, den);
+          return { val: num / den, num: num / g, den: den / g, raw: s };
+        }
+
+        // Celé alebo desatinné číslo napr. "2" alebo "0.5"
+        const n = Number(s);
+        if (Number.isFinite(n)) {
+          return { val: n, num: null, den: null, raw: s };
+        }
+        return null;
+      }
+
+      /* ---------------------------------------------------------------
+       * 2. SVG ILUSTRÁCIE (pizza, čokoláda, číselná os, odmerka)
+       * --------------------------------------------------------------- */
+      function svgPizza(num, den) {
+        const cx = 60, cy = 60, r = 50;
+        let slices = '';
+        for (let i = 0; i < den; i++) {
+          const a1 = (Math.PI * 2 * i) / den - Math.PI / 2;
+          const a2 = (Math.PI * 2 * (i + 1)) / den - Math.PI / 2;
+          const x1 = cx + r * Math.cos(a1);
+          const y1 = cy + r * Math.sin(a1);
+          const x2 = cx + r * Math.cos(a2);
+          const y2 = cy + r * Math.sin(a2);
+          const large = (a2 - a1) > Math.PI ? 1 : 0;
+          const fill = i < num ? '#f59f00' : '#f1ece1';
+          slices += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${fill}" stroke="#12343b" stroke-width="2"/>`;
+        }
+        return `<svg width="124" height="124" viewBox="0 0 120 120" aria-label="Pizza ${num} z ${den}">
+          <circle cx="60" cy="60" r="54" fill="#e8590c" stroke="#12343b" stroke-width="2.5"/>
+          ${slices}
+        </svg>`;
+      }
+
+      function svgChocolate(num, den) {
+        const cols = den <= 6 ? den : Math.ceil(den / 2);
+        const rows = den <= 6 ? 1 : 2;
+        const w = 40, h = 36, pad = 6;
+        const totalW = cols * w + (cols + 1) * pad;
+        const totalH = rows * h + (rows + 1) * pad;
+        let cells = '';
+        for (let i = 0; i < den; i++) {
+          const c = i % cols;
+          const r = Math.floor(i / cols);
+          const x = pad + c * (w + pad);
+          const y = pad + r * (h + pad);
+          const fill = i < num ? '#6b3e26' : '#e6dcd4';
+          cells += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#12343b" stroke-width="2"/>`;
+        }
+        return `<svg width="${totalW}" height="${totalH}" viewBox="0 0 ${totalW} ${totalH}" aria-label="Čokoláda ${num} z ${den}">
+          <rect x="0" y="0" width="${totalW}" height="${totalH}" rx="10" fill="#d9c6b6" stroke="#12343b" stroke-width="2"/>
+          ${cells}
+        </svg>`;
+      }
+
+      function svgNumberLine(num, den) {
+        const xStart = 30, xEnd = 330, len = xEnd - xStart;
+        const xMark = xStart + (num / den) * len;
+        let ticks = '';
+        for (let i = 0; i <= den; i++) {
+          const x = xStart + (i / den) * len;
+          ticks += `<line x1="${x}" y1="36" x2="${x}" y2="54" stroke="#12343b" stroke-width="2"/>`;
+          if (i === 0 || i === den) {
+            ticks += `<text x="${x}" y="74" text-anchor="middle" font-size="14" font-weight="800" fill="#12343b">${i === 0 ? 0 : 1}</text>`;
+          }
+        }
+        return `<svg width="360" height="86" viewBox="0 0 360 86" aria-label="Číselná os">
+          <line x1="${xStart}" y1="45" x2="${xEnd}" y2="45" stroke="#12343b" stroke-width="3"/>
+          ${ticks}
+          <circle cx="${xMark}" cy="45" r="8" fill="#e8590c" stroke="#12343b" stroke-width="2"/>
+          <text x="${xMark}" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#e8590c">?</text>
+        </svg>`;
+      }
+
+      function svgMeasuringCup(num, den) {
+        const maxH = 84;
+        const fillH = Math.round((num / den) * maxH);
+        const yFill = 18 + (maxH - fillH);
+        let marks = '';
+        for (let i = 1; i < den; i++) {
+          const y = 18 + (i / den) * maxH;
+          marks += `<line x1="28" y1="${y}" x2="46" y2="${y}" stroke="#12343b" stroke-width="2"/>`;
+        }
+        return `<svg width="120" height="114" viewBox="0 0 120 114" aria-label="Odmerka ${num} z ${den}">
+          <rect x="26" y="${yFill}" width="60" height="${fillH}" rx="4" fill="#0b7285" opacity="0.72"/>
+          <path d="M 24 14 L 24 98 Q 24 106 32 106 L 80 106 Q 88 106 88 98 L 88 14" fill="none" stroke="#12343b" stroke-width="3"/>
+          <path d="M 88 28 Q 106 28 106 54 Q 106 80 88 80" fill="none" stroke="#12343b" stroke-width="3"/>
+          ${marks}
+        </svg>`;
+      }
+
+      /* ---------------------------------------------------------------
+       * 3. 5 ÚROVNÍ, 35 ÚLOH
+       * --------------------------------------------------------------- */
+      const LEVELS = [
+        { id: 1, name: 'Úroveň 1: Základy a zlomky okolo nás', short: 'Pizza, čokoláda, os a odmerka' },
+        { id: 2, name: 'Úroveň 2: Zlomky v histórii', short: 'Staroveký Egypt a prvé zápisy' },
+        { id: 3, name: 'Úroveň 3: Sčítanie a odčítanie', short: 'Rovnaké aj rôzne menovatele' },
+        { id: 4, name: 'Úroveň 4: Násobenie a delenie', short: 'Zlomky a ich základný tvar' },
+        { id: 5, name: 'Úroveň 5: Chytáky a zábavné misie', short: 'Logika a slovné úlohy' }
+      ];
+
+      const QUESTIONS = [
+        // --- Úroveň 1: Základy a zlomky okolo nás (7 úloh) ---
+        { lvl: 1, type: 'mcq', q: 'Aká časť pizze je zafarbená?', vis: () => svgPizza(3, 8), opts: ['3/8', '5/8', '3/5', '1/3'], ans: '3/8', exp: 'Pizza má 8 častí a 3 sú zafarbené, teda 3/8.' },
+        { lvl: 1, type: 'mcq', q: 'Koľko tabuliek čokolády je zjedených (tmavých)?', vis: () => svgChocolate(2, 5), opts: ['2/5', '3/5', '1/2', '2/3'], ans: '2/5', exp: 'Čokoláda má 5 dielikov a 2 sú tmavé, teda 2/5.' },
+        { lvl: 1, type: 'mcq', q: 'Ktorý zlomok ukazuje bod na číselnej osi?', vis: () => svgNumberLine(1, 4), opts: ['1/4', '1/3', '2/4', '3/4'], ans: '1/4', exp: 'Úsek od 0 po 1 je rozdelený na 4 časti, bod je na prvej: 1/4.' },
+        { lvl: 1, type: 'mcq', q: 'Aká časť odmerky je naplnená vodou?', vis: () => svgMeasuringCup(3, 4), opts: ['3/4', '1/4', '2/3', '1/2'], ans: '3/4', exp: 'Odmerka je rozdelená na 4 diely a voda siaha po 3.: 3/4.' },
+        { lvl: 1, type: 'input', q: 'Zapíš zlomkom v tvare a/b, koľko pizze ostalo (zafarbenej):', vis: () => svgPizza(5, 6), ans: '5/6', exp: 'Zafarbených je 5 zo 6 častí: 5/6.' },
+        { lvl: 1, type: 'mcq', q: 'Aký zlomok znázorňuje bod na číselnej osi?', vis: () => svgNumberLine(2, 3), opts: ['2/3', '1/3', '1/2', '3/4'], ans: '2/3', exp: 'Medzi 0 a 1 sú 3 rovnaké diely a značka je na druhom: 2/3.' },
+        { lvl: 1, type: 'mcq', q: 'Čo vyjadruje menovateľ (spodné číslo) v zlomku?', vis: () => svgChocolate(3, 8), opts: ['Na koľko rovnakých častí je celok rozdelený', 'Koľko častí sme vybrali', 'Koľko celkov máme', 'Súčet čitateľa a jedničky'], ans: 'Na koľko rovnakých častí je celok rozdelený', exp: 'Menovateľ určuje počet všetkých rovnakých častí celku.' },
+
+        // --- Úroveň 2: Zlomky v histórii (7 úloh) ---
+        { lvl: 2, type: 'mcq', q: 'Ktorá staroveká civilizácia zapisovala takmer všetky zlomky ako súčet zlomkov s čitateľom 1 (napr. 1/2 + 1/4)?', vis: () => svgMeasuringCup(1, 2), opts: ['Staroveký Egypt', 'Vikingovia', 'Inkovia', 'Stredoveká Čína'], ans: 'Staroveký Egypt', exp: 'Egypťania používali kmeňové zlomky s jednotkou v čitateli.' },
+        { lvl: 2, type: 'mcq', q: 'Ako Egypťania zapísali polovicu? Ako 1/2. Čo je egyptský zlomok pre 3/4?', vis: () => svgPizza(3, 4), opts: ['1/2 + 1/4', '1/3 + 1/4', '1/2 + 1/3', '1/4 + 1/4'], ans: '1/2 + 1/4', exp: '1/2 + 1/4 = 2/4 + 1/4 = 3/4.' },
+        { lvl: 2, type: 'mcq', q: 'Odkiaľ pochádza zlomková čiara, ktorú používame dodnes?', vis: () => svgNumberLine(1, 2), opts: ['Od arabských matematikov', 'Z Rímskej ríše', 'Z antického Grécka', 'Z modernej Ameriky'], ans: 'Od arabských matematikov', exp: 'Zlomkovú čiaru rozšírili arabskí učenci (napr. al-Hassár) v 12. storočí.' },
+        { lvl: 2, type: 'input', q: 'Vyjadri súčet 1/2 + 1/6 ako jeden zlomok v základnom tvare (a/b):', vis: () => svgPizza(2, 3), ans: '2/3', exp: '3/6 + 1/6 = 4/6 = 2/3.' },
+        { lvl: 2, type: 'mcq', q: 'Ktorý z týchto zlomkov je tzv. kmeňový (egyptský) zlomok?', vis: () => svgChocolate(1, 5), opts: ['1/5', '2/5', '3/4', '5/6'], ans: '1/5', exp: 'Kmeňový zlomok má v čitateli číslo 1.' },
+        { lvl: 2, type: 'mcq', q: 'Rimania používali zlomky dvanástinové (1/12 = uncia). Koľko uncií je 1/2?', vis: () => svgPizza(6, 12), opts: ['6/12', '4/12', '3/12', '8/12'], ans: '6/12', exp: 'Polovica z 12 častí je 6/12.' },
+        { lvl: 2, type: 'input', q: 'Zapíš 3/12 v základnom tvare (a/b):', vis: () => svgMeasuringCup(1, 4), ans: '1/4', exp: '3 a 12 vykrátime číslom 3 a dostaneme 1/4.' },
+
+        // --- Úroveň 3: Sčítanie a odčítanie (7 úloh) ---
+        { lvl: 3, type: 'input', q: 'Vypočítaj v základnom tvare: 1/5 + 2/5 =', vis: () => svgChocolate(3, 5), ans: '3/5', exp: '1 + 2 = 3, menovateľ ostáva 5 → 3/5.' },
+        { lvl: 3, type: 'input', q: 'Vypočítaj v základnom tvare: 5/8 - 1/8 =', vis: () => svgPizza(4, 8), ans: '1/2', exp: '4/8 vykrátime číslom 4 a dostaneme 1/2.' },
+        { lvl: 3, type: 'mcq', q: 'Koľko je 1/2 + 1/4?', vis: () => svgMeasuringCup(3, 4), opts: ['3/4', '2/6', '1/6', '2/4'], ans: '3/4', exp: '2/4 + 1/4 = 3/4.' },
+        { lvl: 3, type: 'input', q: 'Vypočítaj v základnom tvare: 2/3 + 1/6 =', vis: () => svgNumberLine(5, 6), ans: '5/6', exp: '4/6 + 1/6 = 5/6.' },
+        { lvl: 3, type: 'input', q: 'Vypočítaj v základnom tvare: 7/10 - 1/5 =', vis: () => svgMeasuringCup(1, 2), ans: '1/2', exp: '7/10 - 2/10 = 5/10 = 1/2.' },
+        { lvl: 3, type: 'mcq', q: 'Koľko je 1 - 3/8?', vis: () => svgPizza(5, 8), opts: ['5/8', '3/8', '4/8', '2/8'], ans: '5/8', exp: '8/8 - 3/8 = 5/8.' },
+        { lvl: 3, type: 'input', q: 'Vypočítaj ako zmiešané číslo (napr. 1 1/2): 3/4 + 3/4 =', vis: () => svgMeasuringCup(1, 2), ans: '1 1/2', exp: '6/4 = 3/2 = 1 1/2.' },
+
+        // --- Úroveň 4: Násobenie a delenie (7 úloh) ---
+        { lvl: 4, type: 'input', q: 'Vypočítaj v základnom tvare: 1/2 · 1/3 =', vis: () => svgChocolate(1, 6), ans: '1/6', exp: '(1·1)/(2·3) = 1/6.' },
+        { lvl: 4, type: 'input', q: 'Vypočítaj v základnom tvare: 2/3 · 3/4 =', vis: () => svgMeasuringCup(1, 2), ans: '1/2', exp: '6/12 vykrátime na 1/2.' },
+        { lvl: 4, type: 'mcq', q: 'Koľko je 1/2 : 1/4?', vis: () => svgPizza(2, 2), opts: ['2', '1/8', '1/2', '4'], ans: '2', exp: '1/2 · 4/1 = 4/2 = 2.' },
+        { lvl: 4, type: 'input', q: 'Vypočítaj: 3 · 1/6 = (v základnom tvare)', vis: () => svgPizza(1, 2), ans: '1/2', exp: '3/6 = 1/2.' },
+        { lvl: 4, type: 'input', q: 'Vypočítaj v základnom tvare: 2/5 : 2 =', vis: () => svgChocolate(1, 5), ans: '1/5', exp: '2/5 · 1/2 = 2/10 = 1/5.' },
+        { lvl: 4, type: 'mcq', q: 'Aký je prevrátený zlomok k zlomku 4/7?', vis: () => svgNumberLine(4, 7), opts: ['7/4', '4/7', '1/7', '3/7'], ans: '7/4', exp: 'V prevrátenom zlomku vymeníme čitateľa a menovateľa.' },
+        { lvl: 4, type: 'input', q: 'Vypočítaj: 3/4 · 8 =', vis: () => svgMeasuringCup(3, 4), ans: '6', exp: '24/4 = 6.' },
+
+        // --- Úroveň 5: Chytáky a zábavné misie (7 úloh) ---
+        { lvl: 5, type: 'mcq', q: 'Ktorý zlomok je väčší: 1/3 alebo 1/5?', vis: () => svgPizza(1, 3), opts: ['1/3', '1/5', 'Sú rovnaké', 'Nedá sa určiť'], ans: '1/3', exp: 'Ak delíš pizzu na menej častí (3), každý kúsok je väčší.' },
+        { lvl: 5, type: 'mcq', q: 'Zjedol si polovicu z polovice čokolády. Aká časť celej čokolády to je?', vis: () => svgChocolate(1, 4), opts: ['1/4', '1/2', '1/3', '1/8'], ans: '1/4', exp: '1/2 · 1/2 = 1/4.' },
+        { lvl: 5, type: 'input', q: 'V triede je 24 žiakov, 1/3 sú dievčatá. Koľko dievčat je v triede?', vis: () => svgMeasuringCup(1, 3), ans: '8', exp: '24 : 3 = 8 dievčat.' },
+        { lvl: 5, type: 'mcq', q: 'Chyták: Čo je viac – 2/4 pizze alebo 1/2 rovnakej pizze?', vis: () => svgPizza(2, 4), opts: ['Sú presne rovnaké', '2/4', '1/2', 'Závisí od syra'], ans: 'Sú presne rovnaké', exp: '2/4 sa po vykrátení rovná 1/2.' },
+        { lvl: 5, type: 'input', q: 'Fľaša má 1 liter. Vypil si 1/4 a potom ešte 1/4. Koľko litrov OSTALO (v základnom tvare)?', vis: () => svgMeasuringCup(1, 2), ans: '1/2', exp: 'Vypil si 2/4 = 1/2, ostala 1/2 litra.' },
+        { lvl: 5, type: 'mcq', q: 'Aký zlomok hodiny predstavuje 15 minút?', vis: () => svgNumberLine(1, 4), opts: ['1/4', '1/3', '1/2', '1/5'], ans: '1/4', exp: '15 minút zo 60 minút je 15/60 = 1/4.' },
+        { lvl: 5, type: 'input', q: 'Vypočítaj v základnom tvare: (1/2 + 1/2) · 3/4 =', vis: () => svgPizza(3, 4), ans: '3/4', exp: '1/2 + 1/2 = 1 a 1 · 3/4 = 3/4.' }
+      ];
+
+      /* ---------------------------------------------------------------
+       * 4. STAV HRY A PREPÍNANIE OBRAZOVIEK
+       * --------------------------------------------------------------- */
+      let activeQuestions = [];
+      let currentIdx = 0;
+      let pts = 0;
+      let firstTryCount = 0;
+      let attempts = 0;
+
+      const screenStart = document.getElementById('screenStart');
+      const screenGame = document.getElementById('screenGame');
+      const screenEnd = document.getElementById('screenEnd');
+      const ptsLabel = document.getElementById('ptsLabel');
+      const stageLabel = document.getElementById('stageLabel');
+
+      function renderLevelButtons() {
+        const grid = document.getElementById('levelsGrid');
+        grid.innerHTML = LEVELS.map(function (lv) {
+          return `<button type="button" class="level-btn" data-lvl="${lv.id}">
+            <span class="level-tag">Úroveň ${lv.id} • 7 úloh</span>
+            <span class="level-title">${lv.name.replace(/^Úroveň \d+:\s*/, '')}</span>
+            <span class="level-desc">${lv.short}</span>
+          </button>`;
+        }).join('');
+
+        grid.querySelectorAll('.level-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const lvlId = Number(btn.dataset.lvl);
+            startSession(QUESTIONS.filter(function (q) { return q.lvl === lvlId; }), 'Úroveň ' + lvlId);
+          });
+        });
+      }
+
+      function startSession(list, label) {
+        activeQuestions = list.slice();
+        currentIdx = 0;
+        pts = 0;
+        firstTryCount = 0;
+        ptsLabel.textContent = '0';
+        stageLabel.textContent = label;
+        screenStart.classList.add('hidden');
+        screenEnd.classList.add('hidden');
+        screenGame.classList.remove('hidden');
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        if (currentIdx >= activeQuestions.length) {
+          return end();
+        }
+        const q = activeQuestions[currentIdx];
+        attempts = 0;
+
+        const lv = LEVELS.find(function (l) { return l.id === q.lvl; });
+        document.getElementById('levelBadge').textContent = lv ? lv.name : 'Úroveň ' + q.lvl;
+        document.getElementById('qCounter').textContent = `Úloha ${currentIdx + 1} / ${activeQuestions.length}`;
+        document.getElementById('progressFill').style.width = `${Math.round(((currentIdx + 1) / activeQuestions.length) * 100)}%`;
+
+        document.getElementById('qTitle').textContent = q.q;
+        document.getElementById('visualBox').innerHTML = q.vis ? q.vis() : '';
+
+        const fb = document.getElementById('feedback');
+        fb.className = 'feedback';
+        fb.textContent = '';
+
+        document.getElementById('btnNext').classList.add('hidden');
+
+        const area = document.getElementById('answerArea');
+        if (q.type === 'mcq') {
+          area.innerHTML = `<div class="options-grid">
+            ${q.opts.map(function (opt) {
+              return `<button type="button" class="opt-btn" data-opt="${opt.replace(/"/g, '&quot;')}">${opt}</button>`;
+            }).join('')}
+          </div>`;
+
+          area.querySelectorAll('.opt-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              handleAnswer(btn.dataset.opt === q.ans, btn, q);
+            });
+          });
+        } else {
+          area.innerHTML = `<div class="input-row">
+            <input type="text" class="ans-input" id="ansInput" placeholder="napr. 1/2 alebo 1 1/2" autocomplete="off" />
+            <button type="button" class="btn-primary" id="btnCheckInput">Skontrolovať</button>
+          </div>`;
+
+          const input = document.getElementById('ansInput');
+          const checkBtn = document.getElementById('btnCheckInput');
+
+          function submit() {
+            const userParsed = parseFractionInput(input.value);
+            const targetParsed = parseFractionInput(q.ans);
+            if (!userParsed || !targetParsed) {
+              showFeedback(false, 'Zadaj platný zlomok (napr. 3/4), celé číslo alebo zmiešané číslo (napr. 1 1/2).');
+              return;
+            }
+            const valueMatches = Math.abs(userParsed.val - targetParsed.val) < 1e-6;
+            const exactBase = (userParsed.raw.replace(/\s+/g, ' ') === targetParsed.raw.replace(/\s+/g, ' '));
+            const isCorrect = valueMatches && (targetParsed.num === null || exactBase || (userParsed.num === targetParsed.num && userParsed.den === targetParsed.den));
+            handleAnswer(isCorrect, checkBtn, q);
+          }
+
+          checkBtn.addEventListener('click', submit);
+          input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') submit();
+          });
+          input.focus();
+        }
+      }
+
+      function showFeedback(good, text) {
+        const fb = document.getElementById('feedback');
+        fb.className = 'feedback show ' + (good ? 'good' : 'bad');
+        fb.textContent = text;
+      }
+
+      function handleAnswer(isCorrect, btnEl, q) {
+        attempts++;
+        if (isCorrect) {
+          const gained = attempts === 1 ? 10 : 5;
+          pts += gained;
+          if (attempts === 1) firstTryCount++;
+          ptsLabel.textContent = String(pts);
+
+          if (btnEl && btnEl.classList.contains('opt-btn')) {
+            btnEl.classList.add('correct');
+          }
+          document.querySelectorAll('.opt-btn').forEach(function (b) { b.disabled = true; });
+          const inp = document.getElementById('ansInput');
+          const chk = document.getElementById('btnCheckInput');
+          if (inp) inp.disabled = true;
+          if (chk) chk.disabled = true;
+
+          showFeedback(true, `Správne! (+${gained} bodov) ${q.exp}`);
+          document.getElementById('btnNext').classList.remove('hidden');
+        } else {
+          if (btnEl && btnEl.classList.contains('opt-btn')) {
+            btnEl.classList.add('wrong');
+            btnEl.disabled = true;
+          }
+          showFeedback(false, 'Skús to ešte raz! (Pri správnej odpovedi na ďalší pokus získaš +5 bodov.)');
+        }
+      }
+
+      /* ---------------------------------------------------------------
+       * 5. KONIEC HRY – pripočítanie XP do localStorage ('testokazi_eduhry_xp')
+       * --------------------------------------------------------------- */
+      function end() {
+        try {
+          const key = 'testokazi_eduhry_xp';
+          const currentXP = parseInt(localStorage.getItem(key) || '0', 10);
+          localStorage.setItem(key, String(currentXP + pts));
+        } catch (err) {
+          // Ignorujeme chybu, ak je localStorage nedostupné
+        }
+
+        screenGame.classList.add('hidden');
+        screenEnd.classList.remove('hidden');
+
+        document.getElementById('endPts').textContent = String(pts);
+        document.getElementById('endFirstTry').textContent = `${firstTryCount} / ${activeQuestions.length}`;
+        document.getElementById('xpAddedText').textContent = `+${pts} XP sa pripočítalo do hlavného portálu TESTOKAZI - EDUHRY!`;
+        stageLabel.textContent = 'Hotovo!';
+      }
+
+      /* ---------------------------------------------------------------
+       * 6. OVLÁDANIE TLAČIDIEL
+       * --------------------------------------------------------------- */
+      document.getElementById('btnStartAll').addEventListener('click', function () {
+        startSession(QUESTIONS, 'Všetkých 35 úloh');
+      });
+
+      document.getElementById('btnNext').addEventListener('click', function () {
+        currentIdx++;
+        loadQuestion();
+      });
+
+      document.getElementById('btnQuitToMenu').addEventListener('click', function () {
+        screenGame.classList.add('hidden');
+        screenEnd.classList.add('hidden');
+        screenStart.classList.remove('hidden');
+        stageLabel.textContent = '5 úrovní / 35 úloh';
+      });
+
+      document.getElementById('btnPlayAgain').addEventListener('click', function () {
+        screenEnd.classList.add('hidden');
+        screenStart.classList.remove('hidden');
+        stageLabel.textContent = '5 úrovní / 35 úloh';
+      });
+
+      renderLevelButtons();
+    })();
+  </script>
+</body>
+</html>
