@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vesmírny obranca: Percentá | TESTOKAZI - EDUHRY</title>
+  <style>
+    :root {
+      --bg: #070b1a;
+      --panel: rgba(15, 23, 42, 0.90);
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --gold: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #131b3a 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .portal-bar {
+      width: 100%;
+      max-width: 1024px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      z-index: 40;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .xp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .xp-badge .lvl { color: #34d399; border-left: 1px solid rgba(148,163,184,0.35); padding-left: 8px; }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 54px);
+      max-width: 1024px;
+      max-height: 720px;
+      background: #050814;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 10px 14px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+    }
+
+    .pill.gold { color: var(--gold); border-color: rgba(250, 204, 21, 0.4); }
+    .pill.accent { color: var(--accent); border-color: rgba(56, 189, 248, 0.4); }
+    .pill.combo { color: #f472b6; border-color: rgba(244, 114, 182, 0.45); }
+
+    .question-banner {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 9px 14px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+    }
+
+    .q-meta {
+      font-size: 0.74rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .q-text {
+      font-size: clamp(0.95rem, 2.2vw, 1.22rem);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .bars { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .bar-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.25s ease; }
+    #progress-fill { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    #speed-fill { background: linear-gradient(90deg, var(--good), var(--gold), var(--bad)); transition: width 0.08s linear; }
+
+    /* Feedback toast */
+    #feedback-toast {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      max-width: 92%;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 15;
+    }
+    #feedback-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #feedback-toast.good { border-color: var(--good); color: #dcfce7; }
+    #feedback-toast.bad { border-color: var(--bad); color: #fee2e2; }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 26, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+    }
+    .overlay.hidden { display: none; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 24px 22px;
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .avatar-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+    }
+    .avatar-wrap img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #0f172a; display: block;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome { color: #cbd5e1; font-size: 0.94rem; line-height: 1.45; margin-bottom: 14px; }
+
+    .controls-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .mode-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+
+    .btn {
+      border: none; cursor: pointer; border-radius: 12px; padding: 11px 18px; font-size: 0.96rem; font-weight: 800;
+      transition: transform 0.12s ease, filter 0.12s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:hover { filter: brightness(1.08); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; width: 100%; padding: 13px; font-size: 1.06rem;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0; width: 100%; margin-top: 8px; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-mode {
+      background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.3);
+      flex: 1; min-width: 150px;
+    }
+    .btn-mode.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #fff; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0 18px; }
+    .stat-box { background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 10px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--gold); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div class="portal-bar">
+    <a href="index.html" class="back-link">← Späť na TESTOKAZI - EDUHRY</a>
+    <div class="xp-badge">
+      <span>⚡ <span id="portal-xp">0</span> XP</span>
+      <span class="lvl" id="portal-lvl">LVL 1</span>
+    </div>
+  </div>
+
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div class="hud" id="hud" style="display:none;">
+      <div class="hud-top">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="pill accent">🎯 <span id="hud-q">1 / 30</span></span>
+          <span class="pill gold">⭐ <span id="hud-score">0</span></span>
+          <span class="pill combo" id="hud-combo-pill">⚡ x1</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <span class="pill" id="hud-lives">❤️❤️❤️</span>
+          <button class="pill" id="btn-mute" style="pointer-events:auto; cursor:pointer; color:#fff;">🔊</button>
+        </div>
+      </div>
+
+      <div class="question-banner">
+        <div class="q-meta" id="q-level">Úroveň 1 • Základy</div>
+        <div class="q-text" id="q-text">Koľko je 50 % z 80?</div>
+        <div class="bars">
+          <div class="bar-track" title="Rýchlostný bonus (Speedbody)">
+            <div class="bar-fill" id="speed-fill"></div>
+          </div>
+          <div class="bar-track" title="Priebeh misie">
+            <div class="bar-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback-toast"></div>
+
+    <!-- START OVERLAY -->
+    <div class="overlay" id="start-overlay">
+      <div class="card">
+        <div class="avatar-wrap">
+          <img id="teacher-avatar" src="avatar.jpeg" alt="Avatar učiteľa" />
+        </div>
+        <h1>Vesmírny obranca: Percentá</h1>
+        <p class="welcome">
+          „Ahojte siedmaci! Pripravil som pre vás akčnú misiu na percentá.
+          Čím rýchlejšie zostrelíte správny meteorit, tým viac <strong>⚡ speedbodov</strong> a <strong>XP</strong> do portálu TESTOKAZI získate!“
+        </p>
+
+        <div class="controls-box">
+          <strong>Ovládanie:</strong><br/>
+          PC: <code>←</code> <code>→</code> alebo <code>A</code> <code>D</code> (pohyb) • <code>Medzerník</code> alebo klik myšou (streľba)<br/>
+          Mobil / Tablet: ťahaj prstom a ťukni pre výstrel
+        </div>
+
+        <div class="mode-row">
+          <button class="btn btn-mode" data-count="15">🚀 Rýchla misia (15 úloh)</button>
+          <button class="btn btn-mode active" data-count="30">🏆 Výzva (30 úloh)</button>
+        </div>
+
+        <button class="btn btn-primary" id="btn-start">SPUSTIŤ MISIU</button>
+      </div>
+    </div>
+
+    <!-- END OVERLAY -->
+    <div class="overlay hidden" id="end-overlay">
+      <div class="card">
+        <h1 id="end-title">Misia splnená!</h1>
+        <p class="welcome" id="end-msg">Skvelá práca!</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="end-score">0</div>
+            <div class="stat-lbl">Celkové skóre</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-speed" style="color:var(--accent);">+0</div>
+            <div class="stat-lbl">Speedbody ⚡</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-xp" style="color:#34d399;">+0 XP</div>
+            <div class="stat-lbl">Pripísané do portálu</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-correct" style="color:#f472b6;">0 / 30</div>
+            <div class="stat-lbl">Správne odpovede</div>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-restart">HRAŤ ZNOVA</button>
+        <a href="index.html" class="btn btn-secondary">← Späť na TESTOKAZI - EDUHRY</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Prepojenie na XP systém hlavného portálu index.html
+    const XP_STORAGE_KEY = 'testokazi_eduhry_xp';
+    function getXP() {
+      try { return Math.max(0, parseInt(localStorage.getItem(XP_STORAGE_KEY) || '0', 10) || 0); } catch (e) { return 0; }
+    }
+    function addXP(points) {
+      const total = getXP() + Math.max(0, Math.round(points));
+      try { localStorage.setItem(XP_STORAGE_KEY, String(total)); } catch (e) {}
+      updatePortalXP();
+      return total;
+    }
+    function updatePortalXP() {
+      const xp = getXP();
+      const lvl = Math.floor(xp / 100) + 1;
+      document.getElementById('portal-xp').textContent = xp;
+      document.getElementById('portal-lvl').textContent = `LVL ${lvl}`;
+    }
+    updatePortalXP();
+
+    // Fallback SVG avatar ak sa avatar.jpeg nenachádza v priečinku
+    const avatarImg = document.getElementById('teacher-avatar');
+    avatarImg.onerror = () => {
+      avatarImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect width="120" height="120" fill="#1e293b"/>
+          <circle cx="60" cy="46" r="22" fill="#38bdf8"/>
+          <path d="M22 110c4-24 22-34 38-34s34 10 38 34" fill="#a855f7"/>
+          <text x="60" y="54" font-size="22" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="bold">%</text>
+        </svg>`
+      );
+    };
+
+    // 30 stupňovaných úloh na percentá pre 7. ročník
+    const ALL_QUESTIONS = [
+      // Úroveň 1: Základy (1-10)
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 50 % z čísla 80?", opts: ["40", "20", "45", "30"], a: 0, exp: "50 % je polovica: 80 ÷ 2 = 40." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 25 % z čísla 100?", opts: ["25", "50", "20", "75"], a: 0, exp: "25 % je štvrtina zo 100, teda 25." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 10 % z čísla 230?", opts: ["23", "2,3", "230", "13"], a: 0, exp: "10 % vypočítame delením desiatimi: 230 ÷ 10 = 23." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 1 % z čísla 500?", opts: ["5", "50", "0,5", "10"], a: 0, exp: "1 % je stotina: 500 ÷ 100 = 5." },
+      { lvl: "Úroveň 1 • Základy", q: "Vyjadri zlomok 1/2 v percentách:", opts: ["50 %", "25 %", "20 %", "10 %"], a: 0, exp: "Polovica celku (100 %) je 50 %." },
+      { lvl: "Úroveň 1 • Základy", q: "Vyjadri desatinné číslo 0,75 v percentách:", opts: ["75 %", "7,5 %", "0,75 %", "25 %"], a: 0, exp: "Násobíme číslom 100: 0,75 × 100 = 75 %." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 20 % z čísla 50?", opts: ["10", "5", "15", "20"], a: 0, exp: "10 % z 50 je 5, takže 20 % je 2 × 5 = 10." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 100 % z čísla 34?", opts: ["34", "3,4", "340", "100"], a: 0, exp: "100 % je vždy celý základ, teda 34." },
+      { lvl: "Úroveň 1 • Základy", q: "Vyjadri 40 % ako desatinné číslo:", opts: ["0,4", "4,0", "0,04", "40"], a: 0, exp: "Delíme číslom 100: 40 ÷ 100 = 0,4." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 75 % z čísla 40?", opts: ["30", "20", "10", "35"], a: 0, exp: "25 % zo 40 je 10, takže 75 % je 3 × 10 = 30." },
+
+      // Úroveň 2: Stredne ťažké (11-20)
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 15 % z čísla 200?", opts: ["30", "15", "25", "40"], a: 0, exp: "1 % z 200 je 2. 15 × 2 = 30." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 35 % z čísla 400?", opts: ["140", "120", "135", "160"], a: 0, exp: "1 % zo 400 je 4. 35 × 4 = 140." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 12 % z čísla 50?", opts: ["6", "12", "5", "8"], a: 0, exp: "12 % z 50 je to isté ako 50 % z 12, teda 6." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "V triede je 20 žiakov, z toho 14 dievčat. Koľko % sú dievčatá?", opts: ["70 %", "60 %", "75 %", "14 %"], a: 0, exp: "14 ÷ 20 = 0,7 = 70 %." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 5 % z čísla 300?", opts: ["15", "30", "5", "25"], a: 0, exp: "1 % z 300 je 3. 5 × 3 = 15." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Tričko stojí 20 €. Zľava je 20 %. Koľko € je zľava?", opts: ["4 €", "2 €", "5 €", "16 €"], a: 0, exp: "10 % z 20 € sú 2 €, takže 20 % sú 4 €." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 150 % z čísla 60?", opts: ["90", "80", "120", "75"], a: 0, exp: "100 % je 60 a 50 % je 30. Spolu 60 + 30 = 90." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Akú časť celku tvorí 60 % (v základnom tvare)?", opts: ["3/5", "2/5", "3/4", "6/5"], a: 0, exp: "60/100 po vykrátení 20 je 3/5." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 2,5 % z čísla 400?", opts: ["10", "100", "25", "20"], a: 0, exp: "1 % zo 400 je 4. 2,5 × 4 = 10." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Zo 40 striel trafil hráč 30. Aká bola úspešnosť?", opts: ["75 %", "70 %", "80 %", "65 %"], a: 0, exp: "30 ÷ 40 = 0,75 = 75 %." },
+
+      // Úroveň 3: Slovné úlohy a výzvy (21-30)
+      { lvl: "Úroveň 3 • Výzva", q: "10 % z neznámeho čísla je 18. Aké je celé číslo?", opts: ["180", "18", "1,8", "90"], a: 0, exp: "Ak 10 % = 18, tak 100 % = 18 × 10 = 180." },
+      { lvl: "Úroveň 3 • Výzva", q: "25 % z ceny bicykla je 50 €. Koľko stojí celý bicykel?", opts: ["200 €", "150 €", "250 €", "125 €"], a: 0, exp: "25 % je štvrtina, celý bicykel je 4 × 50 € = 200 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "Bunda za 50 € zlacnela o 10 %. Aká je nová cena?", opts: ["45 €", "40 €", "5 €", "55 €"], a: 0, exp: "Zľava je 5 €. Nová cena: 50 − 5 = 45 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "Cena lístka 10 € sa zvýšila o 20 %. Koľko stojí teraz?", opts: ["12 €", "11 €", "15 €", "8 €"], a: 0, exp: "20 % z 10 € sú 2 €. Nová cena: 10 + 2 = 12 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "V teste zo 40 bodov treba aspoň 80 % na jednotku. Koľko bodov to je?", opts: ["32", "30", "35", "28"], a: 0, exp: "10 % zo 40 sú 4 body. 8 × 4 = 32 bodov." },
+      { lvl: "Úroveň 3 • Výzva", q: "20 % zo sumy je 16 €. Koľko je 100 %?", opts: ["80 €", "64 €", "100 €", "96 €"], a: 0, exp: "100 % je 5-násobok 20 %, teda 5 × 16 = 80 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "Z 250 g jogurtu tvorí tuk 4 %. Koľko gramov tuku obsahuje?", opts: ["10 g", "4 g", "25 g", "8 g"], a: 0, exp: "1 % z 250 g je 2,5 g. 4 × 2,5 = 10 g." },
+      { lvl: "Úroveň 3 • Výzva", q: "Kniha stojí 10 € bez DPH. S DPH 20 % stojí:", opts: ["12 €", "10,20 €", "20 €", "11,20 €"], a: 0, exp: "20 % z 10 € sú 2 €, spolu 12 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "5 % žiakov školy (zo 600) chýba. Koľko žiakov chýba?", opts: ["30", "60", "15", "50"], a: 0, exp: "1 % zo 600 je 6. 5 × 6 = 30 žiakov." },
+      { lvl: "Úroveň 3 • Výzva", q: "Cena 100 € klesla o 10 % a potom stúpla o 10 %. Nová cena:", opts: ["99 €", "100 €", "101 €", "90 €"], a: 0, exp: "100 − 10 % = 90 €. Z 90 € je 10 % rovných 9 €. 90 + 9 = 99 €." }
+    ];
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('game-wrap');
+
+    let W = 800, H = 600;
+    function resize() {
+      const r = wrap.getBoundingClientRect();
+      W = canvas.width = Math.max(320, Math.floor(r.width));
+      H = canvas.height = Math.max(400, Math.floor(r.height));
+      if (ship) { ship.y = H - 54; ship.x = Math.min(Math.max(ship.x, 30), W - 30); }
+    }
+    window.addEventListener('resize', resize);
+
+    let muted = false;
+    let audioCtx = null;
+    function beep(freq, dur, type = 'sine', vol = 0.08) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    document.getElementById('btn-mute').onclick = (e) => {
+      muted = !muted;
+      e.target.textContent = muted ? '🔇' : '🔊';
+    };
+
+    let selectedCount = 30;
+    document.querySelectorAll('.btn-mode').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.btn-mode').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedCount = Number(btn.dataset.count);
+      };
+    });
+
+    let state = 'start';
+    let stars = [];
+    let ship = { x: 400, y: 540, w: 46, h: 36, speed: 420 };
+    let bullets = [], meteors = [], particles = [], floatTexts = [];
+    let keys = {}, pointerX = null;
+
+    let missionQuestions = [];
+    let qIndex = 0, score = 0, speedTotal = 0, correctCount = 0;
+    let lives = 3, combo = 0, bestCombo = 1, qStartTime = 0;
+    const SPEED_WINDOW = 10000;
+    let roundLocked = false, shake = 0;
+
+    function initStars() {
+      stars = Array.from({ length: 85 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: Math.random() * 1.8 + 0.4, v: Math.random() * 45 + 15
+      }));
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg, type) {
+      const el = document.getElementById('feedback-toast');
+      el.textContent = msg; el.className = 'show ' + type;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = ''; }, 1700);
+    }
+
+    function updateHud() {
+      document.getElementById('hud-q').textContent = `${Math.min(qIndex + 1, missionQuestions.length)} / ${missionQuestions.length}`;
+      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-combo-pill').textContent = `⚡ x${Math.max(1, combo)}`;
+      document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives));
+      document.getElementById('progress-fill').style.width = `${(qIndex / missionQuestions.length) * 100}%`;
+    }
+
+    function spawnQuestion() {
+      if (qIndex >= missionQuestions.length || lives <= 0) { endGame(); return; }
+      roundLocked = false; bullets = []; meteors = [];
+      const q = missionQuestions[qIndex];
+      document.getElementById('q-level').textContent = q.lvl;
+      document.getElementById('q-text').textContent = q.q;
+      updateHud();
+
+      const correctVal = q.opts[q.a];
+      const shuffled = shuffle(q.opts);
+      const pad = Math.min(70, W * 0.1);
+      const step = (W - pad * 2) / 4;
+      const baseSpeed = 40 + Math.min(qIndex * 1.4, 34);
+
+      shuffled.forEach((txt, i) => {
+        meteors.push({
+          x: pad + step * i + step / 2,
+          y: 120 + (i % 2) * 18,
+          r: Math.max(30, Math.min(44, W * 0.065)),
+          text: txt, correct: txt === correctVal,
+          vy: baseSpeed + Math.random() * 12, rot: Math.random() * Math.PI * 2
+        });
+      });
+      qStartTime = performance.now();
+    }
+
+    function startGame() {
+      resize(); initStars();
+      missionQuestions = selectedCount === 15
+        ? [...ALL_QUESTIONS.slice(0, 5), ...ALL_QUESTIONS.slice(10, 15), ...ALL_QUESTIONS.slice(20, 25)]
+        : ALL_QUESTIONS.slice();
+      qIndex = 0; score = 0; speedTotal = 0; correctCount = 0; lives = 3; combo = 0; bestCombo = 1;
+      particles = []; floatTexts = []; ship.x = W / 2; ship.y = H - 54; state = 'playing';
+
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('end-overlay').classList.add('hidden');
+      document.getElementById('hud').style.display = 'flex';
+      spawnQuestion();
+    }
+
+    function endGame() {
+      state = 'end';
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('end-overlay').classList.remove('hidden');
+
+      const xpEarned = Math.round(correctCount * 10 + speedTotal * 0.25);
+      addXP(xpEarned);
+
+      const pct = Math.round((correctCount / missionQuestions.length) * 100);
+      document.getElementById('end-score').textContent = score;
+      document.getElementById('end-speed').textContent = `+${speedTotal}`;
+      document.getElementById('end-xp').textContent = `+${xpEarned} XP`;
+      document.getElementById('end-correct').textContent = `${correctCount} / ${missionQuestions.length}`;
+
+      let title = "Misia splnená!", msg = "Výborná práca, percentá ti idú skvele!";
+      if (lives <= 0) { title = "Loď zničená!"; msg = "Nevadí, skús to znova a vylepši svoje skóre aj speedbody!"; }
+      else if (pct >= 90) { title = "Majster percent! 🏆"; msg = "Neuveriteľný výkon! Patríš medzi špičku posádky."; }
+      else if (pct < 50) { title = "Dobrý tréning!"; msg = "Ešte chvíľu pocvič a výsledok bude oveľa lepší."; }
+
+      document.getElementById('end-title').textContent = title;
+      document.getElementById('end-msg').textContent = msg;
+    }
+
+    function shoot() {
+      if (state !== 'playing' || roundLocked) return;
+      bullets.push({ x: ship.x, y: ship.y - 22, vy: -640 });
+      beep(620, 0.08, 'triangle', 0.07);
+    }
+
+    function explode(x, y, color, count = 18) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, sp = Math.random() * 180 + 50;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.45 + Math.random() * 0.25, max: 0.7, color, r: Math.random() * 3.5 + 1.5 });
+      }
+    }
+
+    function addFloatText(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 1.0 }); }
+
+    function handleAnswer(m) {
+      if (roundLocked) return;
+      roundLocked = true;
+      const q = missionQuestions[qIndex];
+
+      if (m.correct) {
+        combo++; if (combo > bestCombo) bestCombo = combo; correctCount++;
+        const elapsed = performance.now() - qStartTime;
+        const speedBonus = Math.round(Math.max(0, 1 - elapsed / SPEED_WINDOW) * 100);
+        const gained = 100 + Math.min(combo - 1, 5) * 15 + speedBonus;
+        score += gained; speedTotal += speedBonus;
+
+        explode(m.x, m.y, '#22c55e', 24);
+        addFloatText(m.x, m.y - 10, `+${gained}${speedBonus >= 60 ? ' ⚡' : ''}`, '#facc15');
+        showToast(`✅ Správne! (+${speedBonus} speedbodov) ${q.exp}`, 'good');
+        beep(520, 0.09, 'sine', 0.09); setTimeout(() => beep(780, 0.14, 'sine', 0.09), 80);
+      } else {
+        combo = 0; lives--; shake = 10;
+        explode(m.x, m.y, '#ef4444', 22);
+        addFloatText(m.x, m.y - 10, 'CHYBA!', '#ef4444');
+        showToast(`❌ Nesprávne. ${q.exp}`, 'bad');
+        beep(180, 0.24, 'sawtooth', 0.09);
+      }
+
+      updateHud();
+      setTimeout(() => { qIndex++; spawnQuestion(); }, 1050);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'Space' && state === 'playing') { e.preventDefault(); shoot(); }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (state !== 'playing') return;
+      pointerX = e.clientX - canvas.getBoundingClientRect().left;
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state !== 'playing') return;
+      ship.x = Math.min(Math.max(e.clientX - canvas.getBoundingClientRect().left, 28), W - 28);
+      shoot();
+    });
+
+    document.getElementById('btn-start').onclick = startGame;
+    document.getElementById('btn-restart').onclick = startGame;
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      stars.forEach(s => { s.y += s.v * dt; if (s.y > H) { s.y = -4; s.x = Math.random() * W; } });
+
+      if (state === 'playing') {
+        if (keys['ArrowLeft'] || keys['KeyA']) { ship.x -= ship.speed * dt; pointerX = null; }
+        if (keys['ArrowRight'] || keys['KeyD']) { ship.x += ship.speed * dt; pointerX = null; }
+        if (pointerX !== null) ship.x += (pointerX - ship.x) * Math.min(1, dt * 14);
+        ship.x = Math.min(Math.max(ship.x, 28), W - 28);
+
+        if (!roundLocked) {
+          const pct = Math.max(0, 1 - (now - qStartTime) / SPEED_WINDOW) * 100;
+          document.getElementById('speed-fill').style.width = pct + '%';
+        }
+
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const b = bullets[i]; b.y += b.vy * dt;
+          if (b.y < -20) { bullets.splice(i, 1); continue; }
+          if (!roundLocked) {
+            for (const m of meteors) {
+              const dx = b.x - m.x, dy = b.y - m.y;
+              if (dx * dx + dy * dy <= (m.r + 6) * (m.r + 6)) { bullets.splice(i, 1); handleAnswer(m); break; }
+            }
+          }
+        }
+        if (!roundLocked) {
+          for (const m of meteors) {
+            m.y += m.vy * dt;
+            if (m.y - m.r > H - 20) { handleAnswer({ correct: false, x: m.x, y: H - 60 }); break; }
+          }
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const t = floatTexts[i]; t.y -= 42 * dt; t.life -= dt;
+        if (t.life <= 0) floatTexts.splice(i, 1);
+      }
+
+      ctx.save();
+      if (shake > 0) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.85; }
+      ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = '#e2e8f0';
+      stars.forEach(s => { ctx.globalAlpha = 0.35 + (s.r / 2.2) * 0.6; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+
+      if (state === 'playing') {
+        meteors.forEach(m => {
+          ctx.save(); ctx.translate(m.x, m.y);
+          const grad = ctx.createRadialGradient(-8, -8, 4, 0, 0, m.r);
+          grad.addColorStop(0, '#475569'); grad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = grad; ctx.strokeStyle = 'rgba(56,189,248,0.55)'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f8fafc'; ctx.font = `800 ${Math.max(13, Math.round(m.r * 0.42))}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(m.text, 0, 0);
+          ctx.restore();
+        });
+
+        bullets.forEach(b => {
+          ctx.fillStyle = '#38bdf8'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 10;
+          ctx.fillRect(b.x - 3, b.y - 12, 6, 18); ctx.shadowBlur = 0;
+        });
+
+        ctx.save(); ctx.translate(ship.x, ship.y);
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(22, 16); ctx.lineTo(0, 8); ctx.lineTo(-22, 16); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(6, 4); ctx.lineTo(-6, 4); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+
+      floatTexts.forEach(t => { ctx.globalAlpha = Math.max(0, t.life); ctx.fillStyle = t.color; ctx.font = '800 18px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.text, t.x, t.y); });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    resize(); initStars(); requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

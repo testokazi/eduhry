@@ -161,7 +161,7 @@
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
       <div class="flex flex-wrap items-center gap-2" id="filter-bar">
         <button data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white shadow-sm transition cursor-pointer">
-          Všetky hry (<span id="count-all">12</span>)
+          Všetky hry (<span id="count-all">13</span>)
         </button>
         <button data-filter="matematika" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:border-emerald-300 transition cursor-pointer">
           📐 Matematika
@@ -368,7 +368,7 @@
             </div>
             ${q.visual ? `<div class="mb-4 flex justify-center">${q.visual}</div>` : ''}
             <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-4 text-center">${q.question}</h3>
-            <div class="grid grid-cols-1 ${q.options.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2'} gap-3" id="quiz-opts">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quiz-opts">
               ${q.options.map((opt, i) => `
                 <button data-i="${i}" class="quiz-opt p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer">
                   ${opt}
@@ -554,7 +554,7 @@
             const b = i === 3 ? a : randInt(10, 99);
             const ans = a > b ? '>' : (a < b ? '<' : '=');
             qs.push({
-              question: `Ktorý znak patrí medzi čísla: ${a}  ___  ${b} ?`,
+              question: `Ktorý znak patrí medzi čísla: ${a} ___ ${b} ?`,
               options: ['<', '=', '>'],
               answer: ans
             });
@@ -718,7 +718,7 @@
         }
       },
 
-      // --- 3 EXTERNÉ HRY ŽIAKOV (samostatné HTML súbory) ---
+      // --- EXTERNÉ HRY ŽIAKOV (samostatné HTML súbory) ---
       {
         id: 'internetovi-detektivi',
         title: 'Internetoví detektívi: Veľká šifra',
@@ -726,7 +726,7 @@
         description: '15 detektívnych misií o hľadaní na internete, reklamách a bezpečnosti. Odhaľ tajnú šifru!',
         icon: '🕵️‍♂️',
         xpReward: 'až +45 XP',
-        externalUrl: 'internetov_detekt_vi_ve_k_ifra.html',
+        externalUrl: 'internetovi_detektivi.html',
         badge: 'Špeciálna misia'
       },
       {
@@ -748,6 +748,16 @@
         xpReward: 'až +400 XP',
         externalUrl: 'zlomkova vyprava.html',
         badge: 'Veľká hra'
+      },
+      {
+        id: 'vesmirny-obranca-percenta',
+        title: 'Vesmírny obranca: Percentá',
+        subject: 'matematika',
+        description: 'Akčná vesmírna strieľačka pre 7. ročník. 30 stupňovaných úloh, meteority a rýchlostný bonus (speedbody)!',
+        icon: '🚀',
+        xpReward: 'až +375 XP',
+        externalUrl: 'vesmirny_obranca_percenta.html',
+        badge: 'Akčná hra'
       }
     ];
 
