@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Turbo Pomer: Grand Prix 7. ročník | TESTOKAZI - EDUHRY</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: rgba(15, 23, 42, 0.92);
+      --accent: #f59e0b;
+      --accent2: #10b981;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    .portal-bar {
+      width: 100%;
+      max-width: 1024px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      z-index: 40;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease;
+    }
+    .back-link:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .xp-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #facc15;
+    }
+    .xp-badge .lvl { color: #34d399; border-left: 1px solid rgba(148,163,184,0.35); padding-left: 8px; }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 54px);
+      max-width: 1024px;
+      max-height: 720px;
+      background: #14532d;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      border-radius: 16px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* HUD */
+    .hud {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 10px 14px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(6px);
+    }
+
+    .pill.gold { color: #facc15; border-color: rgba(250, 204, 21, 0.45); }
+    .pill.pos { color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+
+    .question-banner {
+      background: rgba(15, 23, 42, 0.90);
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      border-radius: 14px;
+      padding: 9px 14px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    .q-meta {
+      font-size: 0.72rem;
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .q-text {
+      font-size: clamp(0.95rem, 2.2vw, 1.2rem);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .bars { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .bar-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; transition: width 0.25s ease; }
+    #progress-fill { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+    #speed-fill { background: linear-gradient(90deg, var(--good), #facc15, var(--bad)); transition: width 0.08s linear; }
+
+    /* Feedback toast */
+    #feedback-toast {
+      position: absolute;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      max-width: 92%;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 15;
+    }
+    #feedback-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #feedback-toast.good { border-color: var(--good); color: #dcfce7; }
+    #feedback-toast.bad { border-color: var(--bad); color: #fee2e2; }
+
+    /* Touch lane buttons */
+    .lane-controls {
+      position: absolute;
+      bottom: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 10px; z-index: 12;
+    }
+    .lane-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff; font-weight: 800; font-size: 0.9rem;
+      padding: 8px 18px; border-radius: 999px; cursor: pointer;
+    }
+    .lane-btn:active { background: rgba(245, 158, 11, 0.8); }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.90);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+    .overlay.hidden { display: none; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 22px;
+      padding: 22px 20px;
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .avatar-wrap {
+      width: 92px; height: 92px; margin: 0 auto 10px;
+      border-radius: 50%; padding: 3px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+    }
+    .avatar-wrap img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #0f172a; display: block;
+    }
+
+    h1 {
+      font-size: 1.55rem; margin-bottom: 6px;
+      background: linear-gradient(90deg, #fff, #fbbf24);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .welcome { color: #cbd5e1; font-size: 0.92rem; line-height: 1.45; margin-bottom: 12px; }
+
+    .controls-box {
+      background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 10px 12px;
+      font-size: 0.84rem; color: #e2e8f0; margin-bottom: 12px; line-height: 1.5;
+    }
+
+    .fact-box {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: #d1fae5;
+      margin: 12px 0;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .btn {
+      border: none; cursor: pointer; border-radius: 12px; padding: 12px 18px; font-size: 0.98rem; font-weight: 800;
+      transition: transform 0.12s ease, filter 0.12s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:hover { filter: brightness(1.08); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      color: #fff; width: 100%; font-size: 1.06rem;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0; width: 100%; margin-top: 8px; border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0 14px; }
+    .stat-box { background: rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 10px; }
+    .stat-val { font-size: 1.32rem; font-weight: 800; color: #facc15; }
+    .stat-lbl { font-size: 0.76rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div class="portal-bar">
+    <a href="index.html" class="back-link">← Späť na TESTOKAZI - EDUHRY</a>
+    <div class="xp-badge">
+      <span>⚡ <span id="portal-xp">0</span> XP</span>
+      <span class="lvl" id="portal-lvl">LVL 1</span>
+    </div>
+  </div>
+
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+
+    <!-- HUD -->
+    <div class="hud" id="hud" style="display:none;">
+      <div class="hud-top">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="pill pos" id="hud-pos">🏁 1. miesto</span>
+          <span class="pill">🚦 Kolo <span id="hud-q">1 / 18</span></span>
+          <span class="pill gold">⚡ <span id="hud-score">0</span></span>
+        </div>
+        <button class="pill" id="btn-mute" style="pointer-events:auto; cursor:pointer; color:#fff;">🔊</button>
+      </div>
+
+      <div class="question-banner">
+        <div class="q-meta" id="q-level">Úsek 1 • Zavedenie pojmu pomer</div>
+        <div class="q-text" id="q-text">Zadanie</div>
+        <div class="bars">
+          <div class="bar-track" title="Nitro Speedbonus">
+            <div class="bar-fill" id="speed-fill"></div>
+          </div>
+          <div class="bar-track" title="Priebeh pretekov">
+            <div class="bar-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback-toast"></div>
+
+    <div class="lane-controls" id="lane-controls" style="display:none;">
+      <button class="lane-btn" id="btn-left">◀ Vľavo</button>
+      <button class="lane-btn" id="btn-mid">▲ Stred</button>
+      <button class="lane-btn" id="btn-right">Vpravo ▶</button>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div class="overlay" id="start-overlay">
+      <div class="card">
+        <div class="avatar-wrap">
+          <img id="teacher-avatar" src="avatar.jpeg" alt="Avatar učiteľa" />
+        </div>
+        <h1>Turbo Pomer: Grand Prix</h1>
+        <p class="welcome">
+          „Ahojte siedmaci! Dnes ideme pretekať na tému <strong>pomer</strong>.
+          Vyberte správny jazdný pruh, porazte súperov <em>Kára</em> a <em>Zlomka</em> a zbierajte <strong>⚡ speedbody</strong> a <strong>XP</strong>!“
+        </p>
+
+        <div class="controls-box">
+          <strong>Ovládanie:</strong><br/>
+          PC: <code>←</code> <code>→</code> (alebo <code>A</code> <code>D</code>) pre zmenu pruhu • <code>1</code> <code>2</code> <code>3</code><br/>
+          Mobil / Tablet: klikni na jazdný pruh alebo tlačidlá dole
+        </div>
+
+        <div class="fact-box">
+          <strong>💡 Rýchly ťahák:</strong> Pomer <strong>a : b</strong> vyjadruje, koľkokrát je jedno číslo väčšie alebo menšie ako druhé. Poradie je dôležité (napr. 1 : 4 nie je to isté ako 4 : 1).
+        </div>
+
+        <button class="btn btn-primary" id="btn-start">🏁 ŠTART PRETEKOV (18 kôl)</button>
+      </div>
+    </div>
+
+    <!-- END OVERLAY -->
+    <div class="overlay hidden" id="end-overlay">
+      <div class="card">
+        <h1 id="end-title">Cieľ!</h1>
+        <p class="welcome" id="end-msg">Výborný výkon na trati!</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="end-place" style="color:#38bdf8;">1. miesto</div>
+            <div class="stat-lbl">Umiestnenie</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-xp" style="color:#34d399;">+0 XP</div>
+            <div class="stat-lbl">Pripísané do portálu</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-correct">0 / 18</div>
+            <div class="stat-lbl">Správne brány</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="end-speed" style="color:#f59e0b;">+0</div>
+            <div class="stat-lbl">Speedbody ⚡</div>
+          </div>
+        </div>
+        <div class="fact-box" id="end-fact"></div>
+        <button class="btn btn-primary" id="btn-restart">🔄 PRETEKAŤ ZNOVA</button>
+        <a href="index.html" class="btn btn-secondary">← Späť na TESTOKAZI - EDUHRY</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Prepojenie na XP systém hlavného portálu index.html
+    const XP_STORAGE_KEY = 'testokazi_eduhry_xp';
+    function getXP() {
+      try { return Math.max(0, parseInt(localStorage.getItem(XP_STORAGE_KEY) || '0', 10) || 0); } catch (e) { return 0; }
+    }
+    function addXP(points) {
+      const total = getXP() + Math.max(0, Math.round(points));
+      try { localStorage.setItem(XP_STORAGE_KEY, String(total)); } catch (e) {}
+      updatePortalXP();
+      return total;
+    }
+    function updatePortalXP() {
+      const xp = getXP();
+      const lvl = Math.floor(xp / 100) + 1;
+      document.getElementById('portal-xp').textContent = xp;
+      document.getElementById('portal-lvl').textContent = `LVL ${lvl}`;
+    }
+    updatePortalXP();
+
+    // Fallback SVG avatar
+    const avatarImg = document.getElementById('teacher-avatar');
+    avatarImg.onerror = () => {
+      avatarImg.src = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect width="120" height="120" fill="#1e293b"/>
+          <circle cx="60" cy="46" r="22" fill="#f59e0b"/>
+          <path d="M22 110c4-24 22-34 38-34s34 10 38 34" fill="#10b981"/>
+          <text x="60" y="54" font-size="22" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="bold">a:b</text>
+        </svg>`
+      );
+    };
+
+    // 18 kôl pretekov na tému POMER (7. ročník)
+    const QUESTIONS = [
+      // Úsek 1: Zavedenie pojmu pomer
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "V triede je 12 dievčat a 10 chlapcov. Aký je pomer dievčat ku chlapcom?", opts: ["12 : 10", "10 : 12", "12 : 22"], a: 0, exp: "Prvé uvádzame dievčatá (12), potom chlapcov (10): 12 : 10." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Aký je význam zápisu pomeru 2 : 3?", opts: ["Porovnanie dvoch čísel", "Rozdiel 2 a 3", "Súčet 2 a 3"], a: 0, exp: "Pomer porovnáva dve veľkosti podielom (2 ku 3)." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Sirup riedime s vodou v pomere 1 : 4. Čoho je v pohári viac?", opts: ["Vody", "Sirupu", "Je ich rovnako"], a: 0, exp: "Na 1 diel sirupu pripadajú až 4 diely vody." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Platí, že pomer 2 : 5 je to isté ako 5 : 2?", opts: ["Nie, záleží na poradí", "Áno, vždy", "Iba pri párnych číslach"], a: 0, exp: "V pomere vždy záleží na poradí členov!" },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "V košíku sú 3 jablká a 5 hrušiek. Pomer hrušiek k jablkám je:", opts: ["5 : 3", "3 : 5", "5 : 8"], a: 0, exp: "Najprv idú hrušky (5), potom jablká (3)." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Ako inak môžeme zapísať pomer 3 : 4?", opts: ["3/4", "4/3", "3,4"], a: 0, exp: "Pomer je vlastne podiel, preto sa dá zapísať aj zlomkom 3/4." },
+
+      // Úsek 2: Krátenie a rozširovanie (základný tvar)
+      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 4 : 6 na základný tvar:", opts: ["2 : 3", "1 : 2", "3 : 2"], a: 0, exp: "Oba členy vydelíme číslom 2: 4÷2 = 2, 6÷2 = 3." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 10 : 15 na základný tvar:", opts: ["2 : 3", "5 : 10", "3 : 5"], a: 0, exp: "Krátime číslom 5: 10÷5 = 2, 15÷5 = 3." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Doplň chýbajúce číslo: 1 : 2 = ? : 8", opts: ["4", "2", "6"], a: 0, exp: "Druhé číslo sa zväčšilo 4× (2×4=8), prvé tiež: 1×4 = 4." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 12 : 12:", opts: ["1 : 1", "12 : 1", "2 : 1"], a: 0, exp: "Krátime číslom 12 a dostaneme 1 : 1." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Doplň: 2 : 3 = 6 : ?", opts: ["9", "6", "12"], a: 0, exp: "Pomer sme rozšírili 3×: 2×3=6, 3×3=9." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Ktorý pomer je v základnom tvare?", opts: ["3 : 7", "6 : 9", "4 : 8"], a: 0, exp: "Čísla 3 a 7 už nemajú spoločného deliteľa väčšieho ako 1." },
+
+      // Úsek 3: Pomer v praxi a zaujímavosti
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Najčastejší pomer strán moderných monitorov a TV (Full HD) je:", opts: ["16 : 9", "4 : 3", "1 : 1"], a: 0, exp: "Širokouhlý obraz má pomer šírky k výške 16 : 9." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Miešame farbu v pomere 1 : 2 (modrá : žltá). Na 3 dcl modrej dáme žltej:", opts: ["6 dcl", "1,5 dcl", "5 dcl"], a: 0, exp: "Žltej je 2× viac než modrej: 3 × 2 = 6 dcl." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "V školskej jedálni je pomer polievok a hlavných jedál 1 : 1. Ak je 100 polievok, hlavných jedál je:", opts: ["100", "50", "200"], a: 0, exp: "Pomer 1 : 1 znamená presne rovnaký počet." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Pomer dĺžky a šírky slovenskej vlajky je:", opts: ["3 : 2", "2 : 1", "5 : 3"], a: 0, exp: "Oficiálny pomer strán slovenskej vlajky je 3 : 2." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Na stavbu sa mieša cement a piesok v pomere 1 : 3. Na 2 vedrá cementu treba piesku:", opts: ["6 vedier", "3 vedrá", "4 vedrá"], a: 0, exp: "Piesku je 3-krát viac: 2 × 3 = 6 vedier." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Slávny „Zlatý rez“ v umení a prírode má približný pomer:", opts: ["1 : 1,618", "1 : 2", "1 : 5"], a: 0, exp: "Zlatý rez (≈ 1 : 1,618) ľudské oko vníma ako najharmonickejší." }
+    ];
+
+    const FUN_FACTS = [
+      "💡 Zaujímavosť: Pomer strán moderných televízorov a monitorov je 16 : 9, aby sa podobal nášmu zornému poľu.",
+      "💡 Zaujímavosť: Slovenská vlajka má oficiálny pomer šírky k dĺžke presne 2 : 3.",
+      "💡 Zaujímavosť: Pri špirále v ulitách slimákov alebo v slnečnici nájdeš tzv. Zlatý rez s pomerom ≈ 1 : 1,618.",
+      "💡 Zaujímavosť: V kuchyni sa klasické linecké cesto mieša v pomere 3 : 2 : 1 (múka : maslo : cukor)."
+    ];
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('game-wrap');
+
+    let W = 800, H = 600;
+    function resize() {
+      const r = wrap.getBoundingClientRect();
+      W = canvas.width = Math.max(320, Math.floor(r.width));
+      H = canvas.height = Math.max(400, Math.floor(r.height));
+    }
+    window.addEventListener('resize', resize);
+
+    let muted = false, audioCtx = null;
+    function beep(freq, dur, type = 'sine', vol = 0.08) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    document.getElementById('btn-mute').onclick = (e) => {
+      muted = !muted; e.target.textContent = muted ? '🔇' : '🔊';
+    };
+
+    // Herný stav
+    let state = 'start';
+    let qIndex = 0;
+    let playerLane = 1; // 0, 1, 2
+    let carX = 0;
+    let roadOffset = 0;
+    let gateY = 0;
+    let gateSpeed = 140;
+    let gateOpts = []; // { text, correct }
+    let score = 0, speedTotal = 0, correctCount = 0;
+    let qStartTime = 0;
+    const SPEED_WINDOW = 8000;
+    let locked = false;
+    let boostTimer = 0, slowTimer = 0;
+
+    // Pozície pretekárov (progress 0..100)
+    let playerProg = 0;
+    let ai1Prog = 0; // Káro
+    let ai2Prog = 0; // Zlomek
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getRoadMetrics() {
+      const roadW = Math.min(540, W * 0.82);
+      const roadX = (W - roadW) / 2;
+      const laneW = roadW / 3;
+      return { roadW, roadX, laneW };
+    }
+
+    function showToast(msg, type) {
+      const el = document.getElementById('feedback-toast');
+      el.textContent = msg; el.className = 'show ' + type;
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.className = ''; }, 1650);
+    }
+
+    function getPlace() {
+      let place = 1;
+      if (ai1Prog > playerProg) place++;
+      if (ai2Prog > playerProg) place++;
+      return place;
+    }
+
+    function updateHud() {
+      document.getElementById('hud-q').textContent = `${Math.min(qIndex + 1, QUESTIONS.length)} / ${QUESTIONS.length}`;
+      document.getElementById('hud-score').textContent = score;
+      document.getElementById('hud-pos').textContent = `🏁 ${getPlace()}. miesto`;
+      document.getElementById('progress-fill').style.width = `${(qIndex / QUESTIONS.length) * 100}%`;
+    }
+
+    function spawnGate() {
+      if (qIndex >= QUESTIONS.length) { endGame(); return; }
+      locked = false;
+      const q = QUESTIONS[qIndex];
+      document.getElementById('q-level').textContent = q.lvl;
+      document.getElementById('q-text').textContent = q.q;
+      updateHud();
+
+      const correctText = q.opts[q.a];
+      gateOpts = shuffle(q.opts).map(t => ({ text: t, correct: t === correctText }));
+      gateY = 125;
+      gateSpeed = 105 + Math.min(qIndex * 3.5, 65);
+      qStartTime = performance.now();
+    }
+
+    function startGame() {
+      resize();
+      state = 'playing';
+      qIndex = 0; playerLane = 1;
+      score = 0; speedTotal = 0; correctCount = 0;
+      playerProg = 0; ai1Prog = 0; ai2Prog = 0;
+      boostTimer = 0; slowTimer = 0;
+
+      const { roadX, laneW } = getRoadMetrics();
+      carX = roadX + laneW * playerLane + laneW / 2;
+
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('end-overlay').classList.add('hidden');
+      document.getElementById('hud').style.display = 'flex';
+      document.getElementById('lane-controls').style.display = 'flex';
+      spawnGate();
+    }
+
+    function endGame() {
+      state = 'end';
+      document.getElementById('hud').style.display = 'none';
+      document.getElementById('lane-controls').style.display = 'none';
+      document.getElementById('end-overlay').classList.remove('hidden');
+
+      const place = getPlace();
+      const bonusPlace = place === 1 ? 60 : place === 2 ? 30 : 10;
+      const xpEarned = Math.round(correctCount * 12 + speedTotal * 0.25 + bonusPlace);
+      addXP(xpEarned);
+
+      document.getElementById('end-place').textContent = `${place}. miesto`;
+      document.getElementById('end-xp').textContent = `+${xpEarned} XP`;
+      document.getElementById('end-correct').textContent = `${correctCount} / ${QUESTIONS.length}`;
+      document.getElementById('end-speed').textContent = `+${speedTotal}`;
+      document.getElementById('end-title').textContent = place === 1 ? 'Šampión pretekov! 🏆' : place === 2 ? 'Skvelé 2. miesto! 🥈' : 'Máš to za sebou! 🏁';
+      document.getElementById('end-msg').textContent = place === 1
+        ? 'Káro aj Zlomek zostali ďaleko za tebou!'
+        : 'Skús ešte jednu jazdu a predbiehaj s rýchlejším nitrom!';
+      document.getElementById('end-fact').textContent = FUN_FACTS[Math.floor(Math.random() * FUN_FACTS.length)];
+    }
+
+    function evaluateGate() {
+      if (locked) return;
+      locked = true;
+      const q = QUESTIONS[qIndex];
+      const chosen = gateOpts[playerLane];
+
+      // Súperi sa posunú
+      ai1Prog += 4.2 + Math.random() * 1.4;
+      ai2Prog += 3.9 + Math.random() * 1.8;
+
+      if (chosen && chosen.correct) {
+        correctCount++;
+        const elapsed = performance.now() - qStartTime;
+        const speedBonus = Math.round(Math.max(0, 1 - elapsed / SPEED_WINDOW) * 80);
+        const gained = 100 + speedBonus;
+        score += gained;
+        speedTotal += speedBonus;
+        playerProg += 5.2 + (speedBonus / 80) * 1.4;
+        boostTimer = 0.7;
+        showToast(`✅ Nitro! +${gained} (+${speedBonus} speedbodov) ${q.exp}`, 'good');
+        beep(540, 0.08, 'triangle', 0.09); setTimeout(() => beep(820, 0.14, 'triangle', 0.09), 70);
+      } else {
+        playerProg += 2.1;
+        slowTimer = 0.7;
+        showToast(`❌ Šmyk! ${q.exp}`, 'bad');
+        beep(170, 0.22, 'sawtooth', 0.09);
+      }
+
+      updateHud();
+      setTimeout(() => { qIndex++; spawnGate(); }, 950);
+    }
+
+    // Ovládanie
+    window.addEventListener('keydown', (e) => {
+      if (state !== 'playing') return;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') playerLane = Math.max(0, playerLane - 1);
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') playerLane = Math.min(2, playerLane + 1);
+      if (e.code === 'Digit1') playerLane = 0;
+      if (e.code === 'Digit2') playerLane = 1;
+      if (e.code === 'Digit3') playerLane = 2;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state !== 'playing') return;
+      const x = e.clientX - canvas.getBoundingClientRect().left;
+      const { roadX, laneW } = getRoadMetrics();
+      if (x < roadX + laneW) playerLane = 0;
+      else if (x < roadX + laneW * 2) playerLane = 1;
+      else playerLane = 2;
+    });
+
+    document.getElementById('btn-left').onclick = () => { if (state === 'playing') playerLane = 0; };
+    document.getElementById('btn-mid').onclick = () => { if (state === 'playing') playerLane = 1; };
+    document.getElementById('btn-right').onclick = () => { if (state === 'playing') playerLane = 2; };
+    document.getElementById('btn-start').onclick = startGame;
+    document.getElementById('btn-restart').onclick = startGame;
+
+    function drawCar(x, y, color, label, boost) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (boost > 0) {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-8, 28); ctx.lineTo(0, 48 + Math.random() * 12); ctx.lineTo(8, 28);
+        ctx.fill();
+      }
+
+      // Kolesá
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-20, -20, 6, 14); ctx.fillRect(14, -20, 6, 14);
+      ctx.fillRect(-20, 10, 6, 14); ctx.fillRect(14, 10, 6, 14);
+
+      // Telo auta
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-16, -26, 32, 54, 10);
+      ctx.fill();
+
+      // Predné sklo
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.roundRect(-11, -14, 22, 14, 4);
+      ctx.fill();
+
+      // Svetlá
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(-12, -26, 6, 4); ctx.fillRect(6, -26, 6, 4);
+
+      if (label) {
+        ctx.fillStyle = '#fff';
+        ctx.font = '800 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, 18);
+      }
+      ctx.restore();
+    }
+
+    let last = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+
+      const { roadW, roadX, laneW } = getRoadMetrics();
+      const targetCarX = roadX + laneW * playerLane + laneW / 2;
+      carX += (targetCarX - carX) * Math.min(1, dt * 15);
+
+      const speedMult = boostTimer > 0 ? 1.8 : slowTimer > 0 ? 0.55 : 1.0;
+      if (boostTimer > 0) boostTimer -= dt;
+      if (slowTimer > 0) slowTimer -= dt;
+
+      if (state === 'playing') {
+        roadOffset = (roadOffset + 260 * speedMult * dt) % 60;
+        if (!locked) {
+          gateY += gateSpeed * dt;
+          const pct = Math.max(0, 1 - (now - qStartTime) / SPEED_WINDOW) * 100;
+          document.getElementById('speed-fill').style.width = pct + '%';
+
+          if (gateY >= H - 108) {
+            evaluateGate();
+          }
+        }
+      } else {
+        roadOffset = (roadOffset + 90 * dt) % 60;
+      }
+
+      // Kreslenie trávy a cesty
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(0, 0, W, H);
+
+      // Cesta
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(roadX, 0, roadW, H);
+
+      // Okraje cesty
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(roadX - 6, 0, 6, H);
+      ctx.fillRect(roadX + roadW, 0, 6, H);
+
+      // Čiary pruhov
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([28, 32]);
+      ctx.lineDashOffset = -roadOffset;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath();
+        ctx.moveTo(roadX + laneW * i, 0);
+        ctx.lineTo(roadX + laneW * i, H);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Brány s odpoveďami
+      if (state === 'playing' && gateOpts.length === 3) {
+        gateOpts.forEach((opt, i) => {
+          const gx = roadX + laneW * i + 6;
+          const gw = laneW - 12;
+          ctx.fillStyle = locked
+            ? (opt.correct ? 'rgba(34, 197, 94, 0.9)' : 'rgba(239, 68, 68, 0.8)')
+            : 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = locked ? '#fff' : '#f59e0b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(gx, gateY, gw, 50, 12);
+          ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = '#fff';
+          ctx.font = `800 ${Math.max(13, Math.min(18, Math.round(laneW * 0.13)))}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(opt.text, gx + gw / 2, gateY + 25);
+        });
+      }
+
+      // AI súperi (zobrazenie ich približnej polohy)
+      if (state === 'playing') {
+        const diff1 = (ai1Prog - playerProg) * 14;
+        const diff2 = (ai2Prog - playerProg) * 14;
+        const ai1Y = Math.max(135, Math.min(H - 60, H - 96 - diff1));
+        const ai2Y = Math.max(135, Math.min(H - 60, H - 96 - diff2));
+        drawCar(roadX + laneW * 0 + laneW / 2 - 32, ai1Y, '#38bdf8', 'Káro', 0);
+        drawCar(roadX + laneW * 2 + laneW / 2 + 32, ai2Y, '#a855f7', 'Zlomek', 0);
+      }
+
+      // Auto hráča
+      drawCar(carX, H - 96, '#ef4444', 'TY', boostTimer);
+
+      requestAnimationFrame(loop);
+    }
+
+    resize();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
