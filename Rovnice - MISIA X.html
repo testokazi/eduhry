@@ -1,0 +1,122 @@
+<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Misia X | Lineárne rovnice</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3fc;color:#192043;font:17px/1.5 system-ui}main{max-width:870px;margin:auto;padding:18px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px}header{margin-bottom:20px}strong{font-size:23px;letter-spacing:-1px}button,input{font:inherit;color:inherit;border:2px solid #dfe2f3;border-radius:14px;background:white;padding:13px;font-weight:650;cursor:pointer}button:hover,button:focus-visible{border-color:#7055ef;background:#f4f1ff}header button,#hint{font-size:14px;padding:8px 14px}small{font-size:13px;font-weight:750;letter-spacing:1px}article{background:white;border-radius:25px;overflow:hidden;box-shadow:0 12px 35px #30306d12}.sky{background:radial-gradient(ellipse at 50% 120%,#5044ad,transparent 65%),#151938;color:white;text-align:center;padding:20px 6%;position:relative;overflow:hidden}.sky>*{position:relative}.sky:before{content:'';position:absolute;inset:0;background:radial-gradient(#ffffff70 1px,transparent 1.6px) 7px 12px/67px 71px,radial-gradient(#ffffff55 1px,transparent 1.5px) 0 0/103px 47px}.planet{position:absolute;width:130px;height:130px;right:-35px;top:76px;border-radius:50%;background:repeating-linear-gradient(165deg,#7453ca,#47449e 26px,#5647af 30px);box-shadow:inset 13px 10px 22px #ac8aff}.planet:after{content:'';position:absolute;border:7px solid #bcabff;border-top-color:transparent;border-radius:50%;inset:41px -35px;transform:rotate(-25deg)}nav{margin:12px 0 20px;gap:5px}nav i{height:5px;flex:1;background:#ffffff30;border-radius:6px}h1{font-size:clamp(34px,6vw,50px);margin:8px 0;letter-spacing:1px}svg{display:block;width:min(100%,440px);margin:auto}section{padding:24px 6% 30px}h2{font-size:22px;line-height:1.3;margin:0}p{margin:12px 0 20px}#choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}#msg:not(:empty){padding:15px;margin-top:16px;border-radius:14px;background:#fff2d6;color:#773b09}#msg.good{background:#def8ed;color:#11573f}.next{background:#6344df!important;color:white;border:0;width:100%;margin-top:15px}input{width:100%;cursor:text}dialog{border:none;border-radius:22px;color:inherit;width:min(92%,460px)}dialog::backdrop{background:#101334aa}dialog button{display:block;width:100%;margin:7px 0}#trail{color:#d8d5ff;font-size:15px}#hint{white-space:nowrap;color:#6042ce}footer{text-align:center;color:#646986;font-size:14px;margin:16px} @media(max-width:600px){main{padding:10px}.planet{opacity:.35}#choices{grid-template-columns:1fr}small{font-size:11px}h2{font-size:19px}}
+blockquote{margin:14px 0 0;padding:12px;border-left:3px solid #42ae91;font-style:italic}dialog .row{position:sticky;top:0;background:white}h1{font-size:clamp(24px,5vw,44px)}#choices{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}nav{gap:3px}</style>
+<main><header><strong><span style="color:#6948ed">✦</span> Misia X</strong><button onclick="mapa()">Mapa misie ☰</button></header><article><div class="sky"><div class="planet"></div><div class="row"><small id="level"></small><b style="color:#ffdc76" id="stars"></b></div><nav></nav><div id="trail"></div><h1></h1><div id="pic"></div></div><section aria-live="polite"></section></article><footer><div id="teacher"></div>Lineárne rovnice · 9. ročník<br>Po obnovení stránky začneš od prvej úlohy.</footer></main><dialog></dialog>
+<script>
+const $=s=>document.querySelector(s), names=['Rovnováha','Sčítanie','Odčítanie','Násobenie','Delenie','Dva kroky','Záporný výsledok','Záverečný tréning'],tasks=[[1,0,4],[1,2,7],[1,-3,6],[3,0,12],[.5,0,5],[2,3,13],[1,7,3],[3,-4,17]]
+const quotes=['Rovnosť je sľub, že obe strany majú rovnakú hodnotu.','Aj veľký problém sa zmestí do niekoľkých malých krokov.','Keď nevieš, ako ďalej, spýtaj sa, čo sa dá vrátiť späť.','Každá chyba ti ukáže miesto, ktoré si zaslúži druhý pohľad.','Dobrú otázku sa oplatí položiť aj dvakrát.','Najprv nájdi smer. Rýchlosť príde cvikom.','Aj za nulou pokračuje cesta.','Najlepší dôkaz máš vo vlastných výpočtoch.','Keď sa x objaví dvakrát, stále hľadáš jediné číslo.','V zátvorke záleží na každom člene.','Malé znamienko dokáže zmeniť celý výsledok.','Zlomok je delenie v inom zápise.','Spoločný násobok vie skrátiť dlhú cestu.','Aj časť celku môže byť presnou odpoveďou.','V slovnej úlohe sa výpočet začína čítaním.','Dobrý náčrt niekedy prezradí polovicu riešenia.','Aj zistenie, že riešenie neexistuje, je riešením úlohy.','Niekedy je správnych odpovedí nekonečne veľa.','Keď sa zdá príklad dlhý, sústreď sa na jeden riadok.','Skutočná istota prichádza, keď vieš vysvetliť prečo.']
+const extra=[
+['x na oboch stranách',
+['5x + 2 = 2x + 17','Ako odstrániš 2x sprava?', '− 2|− 2x|+ 2x',1,'Od oboch strán odčítaj celý člen s x z pravej strany.','5x − 2x = 3x.'],
+['3x + 2 = 17','Koľko zostane vpravo po odčítaní 2?',null,15,'Vypočítaj 17 − 2.','3x = 15.'],['3x = 15','Vypočítaj x.',null,5,'Rozdeľ 15 na tri rovnaké časti.','x = 5.'],'5 · 5 + 2 = 2 · 5 + 17',27],
+['Roztvor zátvorku',
+['3(x + 4) = 27','Ktorý zápis vznikne roznásobením?','3x + 4 = 27|x + 12 = 27|3x + 12 = 27',2,'Trojkou vynásob x aj číslo 4.','3 · x + 3 · 4 = 3x + 12.'],
+['3x + 12 = 27','Odčítaj 12 od oboch strán. Čomu sa rovná 3x?',null,15,'Od 27 odčítaj najprv 10, potom 2.','3x = 15.'],['3x = 15','Vypočítaj x.',null,5,'15 : 3 je počet jednotiek v jednej skupine.','x = 5.'],'3 · (5 + 4) = 27',27],
+['Mínus pred zátvorkou',
+['14 − (2x − 3) = 5','Ako odstrániš zátvorku?','14 − 2x + 3 = 5|14 − 2x − 3 = 5|14 + 2x − 3 = 5',0,'Mínus pred zátvorkou mení znamienko oboch členov.','Odčítať −3 znamená pripočítať 3.'],
+['17 − 2x = 5','Odčítaj 17. Čomu sa rovná −2x?',null,-12,'Počítaj 5 − 17, nie 17 − 5.','−2x = −12.'],['−2x = −12','Vydeľ obe strany číslom −2. Koľko je x?',null,6,'Podiel dvoch záporných čísel je kladný.','x = 6.'],'14 − (2 · 6 − 3) = 5',5],
+['Neznáma v čitateli',
+['(x + 5) / 3 = 7','Ako odstrániš menovateľ?','− 3|: 3|· 3',2,'Celá zátvorka je delená troma. Použi opačnú operáciu.','Vľavo ostane celý čitateľ.'],
+['x + 5 = 7 · 3','Vypočítaj pravú stranu.',null,21,'Sčítaj tri sedmičky.','x + 5 = 21.'],['x + 5 = 21','Koľko je x?',null,16,'Odčítaj 5 od oboch strán.','x = 16.'],'(16 + 5) / 3 = 7',7],
+['Dva menovatele',
+['x/2 + x/3 = 10','Aký je najmenší spoločný kladný násobok 2 a 3?',null,6,'Hľadaj prvé párne číslo v rade 3, 6, 9…','Šestkou vynásobíme každý člen.'],
+['6 · (x/2 + x/3) = 60','Čo zostane naľavo?','2x + 2x|3x + 2x|3x + x',1,'6 : 2 = 3 a 6 : 3 = 2.','3x + 2x = 5x.'],['5x = 60','Vypočítaj x.',null,12,'Vydeľ obe strany piatimi.','x = 12.'],'12/2 + 12/3 = 10',10],
+['Desatinný koreň',
+['0,4x + 0,7 = 1,7','Vynásob každý člen desiatimi. Čo dostaneš?','4x + 7 = 17|4x + 7 = 1,7|4x + 0,7 = 17',0,'Posuň čiarku v každom čísle o jedno miesto doprava.','Teraz pracujeme s celými koeficientmi.'],
+['4x + 7 = 17','Čomu sa rovná 4x?',null,10,'Odčítaj 7 na oboch stranách.','4x = 10.'],['4x = 10','Vypočítaj x. Môžeš použiť desatinnú čiarku.',null,2.5,'10 : 4 je viac ako 2 a menej ako 3.','x = 2,5.'],'0,4 · 2,5 + 0,7 = 1,7',1.7],
+['Výlet do kina',
+['Tri lístky do kina','Tri rovnaké lístky a pukance za 4 € stáli spolu 25 €. Ak x je cena jedného lístka, ktorá rovnica platí?','3(x + 4) = 25|3x + 4 = 25|x + 12 = 25',1,'Pukance sme kúpili iba raz. Tri lístky stoja 3x eur.','K cene troch lístkov pripočítame 4 €.'],
+['3x + 4 = 25','Koľko eur stáli samotné lístky?',null,21,'Od účtu odpočítaj pukance.','Tri lístky stáli 21 €.'],['3x = 21','Koľko eur stál jeden lístok?',null,7,'Rozdeľ cenu medzi troch divákov.','Jeden lístok stál 7 €.'],'3 · 7 + 4 = 25',25],
+['Školská záhrada',
+['Obvod je 46 m','Dĺžka obdĺžnika je o 5 m väčšia ako šírka x. Ako zapíšeš obvod v metroch?','x + x + 5 = 46|2x + 5 = 46|2x + 2(x + 5) = 46',2,'Obdĺžnik má dve šírky a dve dĺžky.','Dĺžka je x + 5. Každú stranu započítame dvakrát.'],
+['2x + 2(x + 5) = 46','Po roznásobení a sčítaní dostaneš…','4x + 10 = 46|4x + 5 = 46|2x + 10 = 46',0,'2(x + 5) = 2x + 10. Pripočítaj ešte 2x.','Od oboch strán odčítame 10.'],
+['4x = 36','Aká je šírka v metroch?',null,9,'36 rozdeľ na štyri rovnaké časti.','Šírka je 9 m.'],['x = 9','Aká je dĺžka v metroch?',null,14,'Pripočítaj 5 k šírke.','Záhrada meria 9 m × 14 m.'],'2 · 9 + 2 · 14 = 46',46],
+['Keď x zmizne',
+['2(x + 3) = 2x + 9','Odčítaj po roznásobení 2x z oboch strán. Čo zostane?','3 = 9|6 = 9|6 = 7',1,'2 · 3 = 6. Členy 2x sa vyrušia.','Dostali sme nepravdivú rovnosť.'],
+['6 = 9','Ktoré x dokáže túto rovnosť splniť?','x = 0|Každé číslo|Žiadne číslo',2,'Naľavo je vždy o tri menej ako napravo.','Rovnica nemá riešenie.'],null,null],
+['Nekonečne veľa riešení',
+['4(x − 2) = 4x − 8','Roznásob a odčítaj 4x. Čo zostane?','−8 = −8|−2 = −8|8 = −8',0,'4 · (−2) = −8.','Obe strany boli od začiatku rovnaké.'],
+['−8 = −8','Koľko riešení má pôvodná rovnica?','Žiadne|Každé reálne číslo je riešením|Iba x = 0',1,'Pravdivosť rovnosti už nezávisí od x.','Po dosadení ľubovoľného reálneho čísla vyjdú obe strany rovnako.'],null,null],
+['Dve zátvorky',
+['2(3x − 4) = 4(x + 1)','Vyber správny výsledok roznásobenia.','6x − 4 = 4x + 1|6x − 8 = 4x + 1|6x − 8 = 4x + 4',2,'Každým číslom pred zátvorkou násob oba členy v jeho zátvorke.','Teraz odčítame 4x.'],
+['6x − 8 = 4x + 4','Koľko x zostane vľavo po odčítaní 4x?',null,2,'Odčítaj koeficienty 6 − 4.','2x − 8 = 4.'],['2x − 8 = 4','Čomu sa rovná 2x?',null,12,'Na obe strany pridaj 8.','2x = 12.'],['2x = 12','Urči koreň.',null,6,'Vydeľ obe strany dvoma.','x = 6.'],'2 · (3 · 6 − 4) = 4 · (6 + 1)',28],
+['Finále · Riadiace centrum',
+['(2x − 1)/3 − (x + 1)/2 = 1','Ktorá úprava naraz odstráni oba menovatele?','· 3|· 6|· 2',1,'Hľadaj spoločný násobok čísel 2 a 3.','6 : 3 = 2 a 6 : 2 = 3.'],
+['2(2x − 1) − 3(x + 1) = 6','Roztvor obe zátvorky.','4x − 2 − 3x − 3 = 6|4x − 2 − 3x + 3 = 6|4x − 1 − 3x − 3 = 6',0,'Druhú zátvorku násobíš číslom −3 vrátane znamienka.','4x − 3x = x.'],
+['x − 2 − 3 = 6','Aké číslo pripočítaš k obom stranám, aby zostalo iba x?',null,5,'−2 − 3 = −5. Hľadaj opačné číslo.','x = 6 + 5.'],
+['x = 6 + 5','Urči koreň.',null,11,'Spočítaj 6 a 5.','x = 11.'],['x = 11','Koľko je prvý zlomok po dosadení?',null,7,'Vypočítaj (2 · 11 − 1) : 3.','21 : 3 = 7.'],['x = 11','Koľko je druhý zlomok pred odčítaním?',null,6,'Vypočítaj (11 + 1) : 2.','12 : 2 = 6.'],'7 − 6 = 1',1]]
+
+names.push(...extra.map(e=>e[0]))
+const total=names.length
+const sayings=['Škola nie je kino.','Ja viem všetko, ty budeš mať všetko.','Len klobása má byť dlhá a nie reči.']
+let ready=false
+let progress=0,n=0,k=0,S,errors
+function start(i){
+if(i!==progress)return
+ready=false
+$('#teacher').innerHTML='<b>„'+sayings[i%3]+'“</b> — Vladimír Kázik<hr style="border:0;border-top:1px solid #d5daee">'
+
+n=i;k=0;S=[]
+if(n===total)return finish()
+if(n>=8){
+let a=extra[n-8]
+for(let [e,q,o,v,h,f] of a.slice(1,-2))add(e,q,'',o?o.split('|'):null,v,h,f)
+if(a.at(-2)){
+let [l,r]=a.at(-2).split(' = ')
+add(l,'Skúška správnosti','Vypočítaj ľavú stranu po dosadení.',null,a.at(-1),'Začni zátvorkami, potom násob a deľ. Na konci sčítaj alebo odčítaj.',a.at(-2)+'. Obe strany majú rovnakú hodnotu.')
+}
+return render()
+}
+let [a,b,c]=tasks[i],d=c-b,x=d/a,t=a===1?'x':a===.5?'x : 2':a+'x',eq=t+(b?(b>0?' + ':' − ')+Math.abs(b):'')+' = '+c
+function add(e,q,p,options,ans,h,ok){S.push({e,q,p,options,ans,h,ok})}
+if(!i){
+add(eq,'Čo znamená znak = ?','Na jednej miske je tajomná škatuľka x. Na druhej sú štyri jednotkové závažia. Váhy sú v rovnováhe.',['Obe strany majú rovnakú hodnotu','Ľavá strana je väčšia','Pravá strana je väčšia'],0,'Pozri na vodorovné rameno. Ťažšia miska by klesla.','Znak = hovorí, že na oboch stranách je rovnaká hodnota.')
+}else if(b){
+let m=Math.abs(b),sign=b>0?'−':'+',op=sign+' '+m
+if(i===1)add(eq,'Kde treba odobrať dve jednotky?','Chceme, aby vľavo zostala iba škatuľka x. Z ľavej misky preto odoberieme dve závažia.',['Iba vľavo','Na oboch miskách','Iba vpravo'],1,'Ak zmeníš iba jednu stranu, váhy sa naklonia.','Odoberieme dve jednotky z každej misky. Rovnosť zostane zachovaná.')
+add(eq,'Ako zrušíš člen '+(b>0?'+ ':'− ')+m+'?','Vyber úpravu pre obe strany.'+(i<4?' Hľadáme číslo, ktoré spolu s týmto členom dá nulu.':''),['+ '+m,'− '+m,': '+m],b>0?1:0,'Opačné čísla sa pri sčítaní vyrušia. Napríklad −1 + 1 = 0.',t+(b>0?' + ':' − ')+m+' '+op+' = '+c+' '+op+'. Vľavo zostane '+t+'.')
+add(t+' = '+c+' '+op,'Koľko vyjde na pravej strane?','Vypočítaj '+c+' '+op+'.',null,d,d<0?'Od 3 choď 7 miest doľava. Po troch krokoch si na nule, pokračuj ešte štyri.':'Začni na čísle '+c+' a posuň sa o '+m+' '+(b>0?'doľava.':'doprava.'),t+' = '+d+'.')
+}
+if(a!==1){
+let m=a<1?2:a
+add(t+' = '+d,'Ako získaš jedno x?',a<1?'Polovica čísla je 5. Ako z polovice získaš celok?':t+' znamená '+m+' · x. Máš '+m+' rovnaké skupiny. Uprav obe strany.', ['− '+m,'· '+m,': '+m],a<1?1:2,a<1?'Dve rovnaké polovice tvoria celok.':'Ak poznáš súčet rovnakých skupín, hodnotu jednej zistíš delením ich počtom.',a<1?'Obe strany vynásobíme dvoma.':'Obe strany vydelíme číslom '+m+'.')
+add('x = '+d+(a<1?' · ': ' : ')+m,'Akú hodnotu má x?','Vypočítaj pravú stranu.',null,x,a<1?'Spočítaj 5 + 5.':'Ktoré číslo krát '+m+' dá '+d+'?','Dostávame x = '+x+'.')
+}else if(!i)add(eq,'Koľko jednotiek váži škatuľka?','Písmeno x zastupuje neznáme číslo. Napíš ho do políčka.',null,4,'Spočítaj žlté závažia. Každé má hodnotu 1.','x = 4. Číslo, pri ktorom rovnosť platí, voláme koreň rovnice.')
+if(i){
+let sub=eq.split(' =')[0].replace(t,a===1?(x<0?'('+x+')':x):a<1?x+' : 2':a+' · '+x)
+add(eq,'Skúška správnosti','Dosaď za x číslo '+x+'. Koľko je '+sub+'?',null,c,'Najprv násob alebo deľ, potom pripočítaj alebo odpočítaj. Výsledok porovnaj s pravou stranou.',sub+' = '+c+'. Obe strany sa rovnajú. Koreň rovnice je '+x+'.')
+}
+render()}
+function scale(l,r){
+return '<svg viewBox="0 0 400 112" aria-label="Váhy v rovnováhe"><path fill="#aaa0ff" d="M200 63L174 104H226Z"/><path stroke="#e0dcff" stroke-width="7" stroke-linecap="round" d="M17 63H383M160 105H240"/><circle cx="200" cy="63" r="10" fill="#9381ff"/>'+[l,r].map((s,j)=>[...s].map((v,i)=>'<g transform="translate('+(j*210+95+(i-(s.length-1)/2)*27)+',42)"><rect x="-12" y="-17" width="24" height="32" rx="6" fill="'+(v==='x'?'#65eada':'#ffce61')+'"/><text y="5" text-anchor="middle" fill="#161c40" font-weight="bold">'+v+'</text></g>').join('')).join('')+'</svg>'}
+function render(){
+ready=false
+errors=0
+let s=S[k]
+$('#level').textContent=(n+1)+' / 20   ·   '+names[n].toUpperCase()
+$('#stars').textContent='★ '+progress+' / 20'
+$('nav').innerHTML=names.map((_,j)=>'<i style="background:'+(j<progress?'#62e7cc':j===n?'#ffcf68':'')+'"></i>').join('')
+$('h1').textContent=s.e
+$('#trail').textContent='Krok '+(k+1)+' z '+S.length
+$('#pic').innerHTML=n===0?scale('x','1111'):n===1&&k<2?scale('x11','1111111'):''
+$('section').innerHTML='<div class="row"><h2>'+s.q+'</h2><button id="hint">? Pomôcka</button></div><p>'+s.p+'</p><form id="choices">'+(s.options?s.options.map((o,j)=>'<button type="button" onclick="check('+j+')">'+o+'</button>').join(''):'<input aria-label="Výsledok" placeholder="Napíš číslo" required autocomplete="off"><button style="background:#6245dc;color:white">Overiť →</button>')+'</form><div id="msg"></div>'
+$('#hint').onclick=()=>$('#msg').textContent=s.h
+$('form').onsubmit=e=>{e.preventDefault();let v=$('input').value.trim().replace('−','-').replace(',','.');if(v)check(Number(v.replace('−','-')))}
+}
+function check(v){
+if(ready)return
+let s=S[k],m=$('#msg')
+if(v!==s.ans){errors++;m.textContent='Skús to znova. '+s.h+(errors>1?' Pomôžem ti ešte viac. Správna odpoveď je '+(s.options?s.options[s.ans]:String(s.ans).replace(".",","))+'. Skús ju teraz použiť.':'');if($('input'))$('input').select();return}
+let last=k===S.length-1
+ready=true;if(last){progress=n+1;$('#stars').textContent='★ '+progress+' / 20'}
+$('form').remove();$('#hint').remove();m.className='good';m.innerHTML='<b>'+(last?'★ Úloha splnená!':'Správne!')+'</b> '+s.ok+(last?'<blockquote>„'+quotes[n]+'“</blockquote>':'')+'<button class="next" onclick="'+'advance()'+'">'+(last?n===19&&progress===total?'Vyhodnotenie':'Ďalšia úloha':'Pokračovať')+' →</button>';$('.next').focus()
+}
+function advance(){if(!ready)return;ready=false;if(k+1===S.length)start(n+1);else{k++;render()}}
+function mapa(){
+let d=$('dialog')
+d.innerHTML='<div class="row"><h2>Postup misie</h2><button style="width:auto" onclick="this.parentNode.parentNode.close()">Zavrieť</button></div><p>Každý krok vyrieš správne. Pri chybe dostaneš pomôcku a môžeš to skúsiť znova.</p>'+names.map((s,i)=>'<div style="padding:8px;color:'+(i<progress?'#106c50':i===progress?'#5624bd':'#646986')+'">'+(i<progress?'★ ':i===progress?'▶ ':'🔒 ')+(i+1)+'. '+s+'</div>').join('')
+d.showModal();d.scrollTop=0}
+function finish(){$('nav').innerHTML='';$('#level').textContent='MISIA SPLNENÁ';$('#stars').textContent='★ 20 / 20';$('h1').textContent='Výborne!';$('#trail').textContent='';$('#pic').innerHTML=scale('x','1111');$('section').innerHTML='<h2>Všetkých 20 úloh je za tebou.</h2><p>Pri ďalšej rovnici si spomeň na váhy. Uprav obe strany rovnako, nechaj x samé a výsledok dosaď do pôvodnej rovnice.</p><button class="next" onclick="location.reload()">Precvičiť od začiatku</button>'}
+start(0)
+</script></html>
