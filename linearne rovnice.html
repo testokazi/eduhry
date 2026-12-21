@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineárne rovnice – hra pre 9. ročník</title>
+<style>
+:root{--bg:#eef3ff;--card:#fff;--pri:#5b6cff;--pri2:#8a5bff;--ok:#1fa971;--okbg:#e4f8ee;--bad:#e5484d;--badbg:#fdeaea;--txt:#1f2a44;--mut:#64708f;--warn:#fff6dc}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:linear-gradient(160deg,#eef3ff,#f6eeff);color:var(--txt);min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(60,70,140,.14);padding:24px;margin-bottom:16px}
+.hidden{display:none!important}
+h1{margin:.3em 0;font-size:2rem}
+.center{text-align:center}
+.avatar{width:170px;height:170px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px var(--pri),0 10px 25px rgba(60,70,140,.35);object-fit:cover;background:#dfe5ff;display:block;margin:0 auto 12px;overflow:hidden}
+.avatar svg{width:100%;height:100%}
+.bubble{background:#f3f5ff;border-radius:16px;padding:14px 18px;margin:14px auto;max-width:560px;line-height:1.5}
+.btn{border:0;border-radius:14px;padding:14px 24px;font-size:1.1rem;font-weight:600;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--pri),var(--pri2));box-shadow:0 5px 14px rgba(91,108,255,.4);transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}
+.btn.sec{background:#fff;color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.lvls .btn{font-size:.95rem;padding:11px 12px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:600;color:var(--mut);margin-bottom:8px}
+.top b{color:var(--txt)}
+.bar{height:12px;background:#e3e8fb;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));width:0;transition:width .4s}
+.lvl{display:inline-block;background:#eceeff;color:var(--pri);border-radius:20px;padding:5px 14px;font-weight:700;margin-bottom:10px}
+.q{font-size:1.15rem;line-height:1.5;margin:6px 0}
+.eq{font-size:2rem;font-weight:600;text-align:center;background:#f6f8ff;border-radius:16px;padding:18px 10px;margin:14px 0;font-family:Cambria,"Times New Roman",serif;overflow-x:auto}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.85em;line-height:1.15}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt{border:2px solid #d9dffa;background:#fff;border-radius:14px;padding:14px 16px;font-size:1.25rem;cursor:pointer;text-align:left;font-family:Cambria,serif;color:var(--txt)}
+.opt:hover:not(:disabled){border-color:var(--pri);background:#f4f6ff}
+.opt.sel{border-color:var(--pri);background:#eceeff}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt:disabled{cursor:default}
+.tf{grid-template-columns:1fr 1fr}
+input[type=text]{font-size:1.5rem;padding:12px 16px;border:2px solid #d9dffa;border-radius:14px;width:100%;max-width:300px;text-align:center}
+input[type=text]:focus{outline:none;border-color:var(--pri)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.hint,.fb{border-radius:16px;padding:16px 18px;margin-top:14px;line-height:1.55}
+.hint{background:var(--warn)}
+.fb.bad{background:var(--badbg);border-left:6px solid var(--bad)}
+.fb.good{background:var(--okbg);border-left:6px solid var(--ok)}
+.fb h3{margin:0 0 8px}
+.fb ol{margin:8px 0 8px 0;padding-left:24px}
+.fb li{margin:6px 0;font-size:1.08rem}
+.chk{margin-top:8px;font-weight:600}
+.res{font-size:3rem;font-weight:800;color:var(--pri)}
+.lrow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eef0fb;flex-wrap:wrap}
+.tag{padding:4px 12px;border-radius:20px;font-weight:700;font-size:.9rem}
+.tag.s{background:var(--okbg);color:var(--ok)}.tag.m{background:var(--warn);color:#a06a00}.tag.w{background:var(--badbg);color:var(--bad)}.tag.n{background:#eee;color:#777}
+@media(max-width:560px){.eq{font-size:1.5rem}.tf{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="start" class="card center">
+  <div class="avatar" id="avWrap">
+    <img src="avatar.jpeg" alt="Učiteľ matematiky" id="avImg" style="width:100%;height:100%;object-fit:cover">
+  </div>
+  <h1>Lineárne rovnice</h1>
+  <div class="bubble">👋 Ahoj! Som tvoj učiteľ matematiky. Spolu sa naučíme riešiť rovnice od úplných základov až po slovné úlohy. Keď sa pomýliš, nevadí – vysvetlím ti to krok za krokom a skúsiš to znova. Chyby sú najlepší učitelia!</div>
+  <button class="btn" onclick="startGame(0)">Začať hru</button>
+  <p style="color:var(--mut);margin-top:22px">Alebo si zopakuj len určitú úroveň:</p>
+  <div class="lvls" id="lvlBtns"></div>
+</div>
+
+<div id="game" class="hidden">
+  <div class="card">
+    <div class="top"><span id="tNum">Úloha 1 / 40</span><span>Skóre: <b id="tScore">0</b></span><span>Na prvý pokus: <b id="tFirst">0</b></span></div>
+    <div class="bar"><div id="bar"></div></div>
+    <span class="lvl" id="tLvl"></span>
+    <div class="q" id="qText"></div>
+    <div class="eq" id="qEq"></div>
+    <div id="ans"></div>
+    <div class="row">
+      <button class="btn" id="bCheck" onclick="check()">Skontrolovať</button>
+      <button class="btn sec" id="bHint" onclick="showHint()">💡 Malá nápoveda</button>
+    </div>
+    <div id="hintBox" class="hint hidden"></div>
+    <div id="fb"></div>
+    <div class="row" id="fbBtns"></div>
+  </div>
+</div>
+
+<div id="end" class="card center hidden">
+  <h1>Hra skončená 🎉</h1>
+  <div class="res" id="ePct"></div>
+  <p id="eMsg" style="font-size:1.15rem"></p>
+  <p>Skóre: <b id="eScore"></b> &nbsp;|&nbsp; Na prvý pokus: <b id="eFirst"></b></p>
+  <div id="eLvls" style="text-align:left;margin:16px 0"></div>
+  <button class="btn" onclick="showStart()">Hrať znova</button>
+</div>
+</div>
+
+<script>
+var LV=["Úplné základy","Dvojkrokové rovnice","Neznáma na oboch stranách","Rovnice so zátvorkami","Majster rovníc"];
+var TEACHER_SVG='<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#dfe5ff"/><path d="M15 100c0-24 15-34 35-34s35 10 35 34z" fill="#5b6cff"/><path d="M42 66l8 14 8-14z" fill="#fff"/><circle cx="50" cy="42" r="19" fill="#ffd9b8"/><path d="M30 40c0-18 12-24 21-24s19 6 19 24c-4-8-10-12-20-12s-16 4-20 12z" fill="#4a3728"/><circle cx="43" cy="44" r="2.2" fill="#333"/><circle cx="57" cy="44" r="2.2" fill="#333"/><path d="M43 52q7 6 14 0" stroke="#a0522d" stroke-width="2" fill="none" stroke-linecap="round"/><g fill="none" stroke="#333" stroke-width="1.8"><circle cx="43" cy="44" r="6"/><circle cx="57" cy="44" r="6"/><path d="M49 44h2"/></g></svg>';
+document.getElementById('avImg').onerror=function(){document.getElementById('avWrap').innerHTML=TEACHER_SVG};
+
+function mc(l,q,eq,opts,c,hint,expl,chk){return{l:l,t:'mcq',q:q,eq:eq,opts:opts,c:c,hint:hint,expl:expl,chk:chk}}
+function inp(l,q,eq,a,hint,expl,chk){return{l:l,t:'inp',q:q,eq:eq,a:a,hint:hint,expl:expl,chk:chk}}
+function err(l,lines,c,hint,expl){return{l:l,t:'err',q:'Žiak riešil rovnicu, ale niekde urobil chybu. Klikni na <b>prvý riadok, v ktorom je chyba</b>.',eq:'',opts:lines,c:c,hint:hint,expl:expl}}
+function tf(l,q,eq,truth,hint,expl){return{l:l,t:'tf',q:q,eq:eq,opts:['Pravda','Nepravda'],c:truth?0:1,hint:hint,expl:expl}}
+
+var TASKS=[
+/* ÚROVEŇ 1 */
+mc(0,'Rovnica je ako váha v rovnováhe: na ľavej strane je x a 3 kilá, na pravej 7 kíl. Aký je koreň rovnice?','x + 3 = 7',['x = 10','x = 4','x = 3','x = 7'],1,'Aby bola váha stále v rovnováhe, môžeš z oboch strán zobrať 3 kilá.',['Rovnica je ako váha: obe strany sa musia rovnať. Čo urobíme na jednej strane, musíme urobiť aj na druhej.','Chceme mať x samotné, preto z oboch strán odčítame 3: x + 3 − 3 = 7 − 3.','Dostaneme x = 4.'],'4 + 3 = 7 ✓'),
+inp(0,'Vyrieš rovnicu. Napíš hodnotu x.','x − 5 = 4',9,'Číslo −5 „zrušíme“ opačnou operáciou – pripočítaním 5 k obom stranám.',['Pri x je „− 5“. Opačná operácia k odčítaniu je sčítanie.','K obom stranám pripočítame 5: x − 5 + 5 = 4 + 5.','x = 9.'],'9 − 5 = 4 ✓'),
+inp(0,'Vyrieš rovnicu. Napíš hodnotu x.','3x = 12',4,'3x znamená 3 · x. Opačná operácia k násobeniu je delenie.',['3x je „3 krát x“. Opačná operácia k násobeniu je delenie.','Obe strany vydelíme 3: 3x : 3 = 12 : 3.','x = 4.'],'3 · 4 = 12 ✓'),
+inp(0,'Vyrieš rovnicu. Napíš hodnotu x.','[x|4] = 3',12,'x : 4 znamená, že x sa delilo štyrmi. Opačná operácia je násobenie.',['x : 4 znamená, že x sa delilo číslom 4. Opačná operácia je násobenie.','Obe strany vynásobíme 4: (x : 4) · 4 = 3 · 4.','x = 12.'],'12 : 4 = 3 ✓'),
+tf(0,'Pravda alebo nepravda? Ak k obom stranám rovnice pripočítame to isté číslo, rovnosť sa zachová.','',true,'Pomysli na váhu: ak na obe misky pridáme rovnaké závažie, čo sa stane?',['Je to pravda. Váha zostane v rovnováhe, ak na obe misky pridáme rovnaké závažie.','Rovnaké úpravy na oboch stranách (sčítanie, odčítanie, násobenie, delenie nenulovým číslom) nemenia riešenie rovnice. Na tom je založené riešenie rovníc.']),
+mc(0,'Aký je koreň rovnice? (Prvý krok: odčítame 8 od oboch strán.)','x + 8 = 15',['x = 23','x = 8','x = 7','x = 6'],2,'Odčítaj 8 z oboch strán.',['Pri x je „+ 8“, opačná operácia je odčítanie.','Od oboch strán odčítame 8: x + 8 − 8 = 15 − 8.','x = 7.'],'7 + 8 = 15 ✓'),
+err(0,['5x = 35','x = 35 · 5','x = 175'],1,'Pri 5x = 35 je x vynásobené 5. Čo je opačná operácia?',['Chyba je v 2. riadku. Pri 5x je x vynásobené číslom 5, takže ho musíme zbaviť delením, nie násobením.','Správne: 5x : 5 = 35 : 5, teda x = 7.','Skúška: 5 · 7 = 35 ✓']),
+inp(0,'Vyrieš rovnicu. Napíš hodnotu x.','x − 7 = 6',13,'Pripočítaj 7 k obom stranám.',['Pri x je „− 7“. Opačná operácia je sčítanie.','K obom stranám pripočítame 7: x − 7 + 7 = 6 + 7.','x = 13.'],'13 − 7 = 6 ✓'),
+/* ÚROVEŇ 2 */
+inp(1,'Najprv sa zbav čísla pri x (sčítanie/odčítanie), potom deľ.','2x + 3 = 11',4,'Najprv odčítaj 3 od oboch strán, potom vydeľ dvoma.',['Najprv odstránime samostatné číslo: od oboch strán odčítame 3: 2x = 11 − 3 = 8.','Teraz vydelíme obe strany 2: x = 8 : 2.','x = 4.'],'2 · 4 + 3 = 11 ✓'),
+inp(1,'Vyrieš rovnicu.','3x − 4 = 11',5,'Pri „− 4“ je opačná operácia pripočítanie 4.',['Najprv zrušíme „− 4“: pripočítame 4 k obom stranám: 3x = 11 + 4 = 15.','Obe strany vydelíme 3: x = 15 : 3.','x = 5.'],'3 · 5 − 4 = 11 ✓'),
+mc(1,'Aký je koreň rovnice?','5x + 2 = 17',['x = 3','x = 4','x = 19/5','x = 15'],0,'Odčítaj 2 od oboch strán a potom vydeľ 5.',['Odčítame 2 od oboch strán: 5x = 17 − 2 = 15.','Vydelíme 5: x = 15 : 5.','x = 3.'],'5 · 3 + 2 = 17 ✓'),
+inp(1,'Pozor, výsledok môže byť záporný!','4x + 9 = 1',-2,'Odčítaj 9: 1 − 9 = −8. Potom deľ 4.',['Odčítame 9 od oboch strán: 4x = 1 − 9 = −8.','Vydelíme 4: x = −8 : 4.','x = −2. Výsledok môže byť aj záporný!'],'4 · (−2) + 9 = −8 + 9 = 1 ✓'),
+err(1,['2x − 6 = 10','2x = 10 − 6','2x = 4','x = 2'],1,'Pri prenášaní čísla −6 na pravú stranu sa mení znamienko.',['Chyba je v 2. riadku. Číslo −6 sme prenášali na pravú stranu, ale znamienko sa nezmenilo.','Správne: 2x = 10 + 6 = 16, potom x = 16 : 2 = 8.','Skúška: 2 · 8 − 6 = 10 ✓']),
+tf(1,'Pravda alebo nepravda? Rovnica má riešenie x = 0.','3x + 5 = 5',true,'Dosaď za x nulu a zisti, či platí rovnosť.',['Je to pravda. Odčítame 5: 3x = 0, teda x = 0 : 3 = 0.','Nula môže byť riešením rovnice. Skúška: 3 · 0 + 5 = 5 ✓']),
+inp(1,'Vyrieš rovnicu.','6x − 1 = −19',-3,'Pripočítaj 1: −19 + 1 = −18.',['Pripočítame 1 k obom stranám: 6x = −19 + 1 = −18.','Vydelíme 6: x = −18 : 6.','x = −3.'],'6 · (−3) − 1 = −18 − 1 = −19 ✓'),
+mc(1,'Aký je koreň rovnice? (Pozor na delenie záporným číslom.)','−2x + 7 = 13',['x = 3','x = −3','x = −10','x = 10'],1,'Odčítaj 7, potom deľ číslom −2.',['Odčítame 7: −2x = 13 − 7 = 6.','Vydelíme obe strany číslom −2: x = 6 : (−2).','x = −3 (kladné delené zápornym je záporné).'],'−2 · (−3) + 7 = 6 + 7 = 13 ✓'),
+/* ÚROVEŇ 3 */
+inp(2,'Členy s x daj na jednu stranu, čísla na druhú.','5x + 2 = 3x + 10',4,'Odčítaj 3x od oboch strán, potom odčítaj 2.',['Členy s x chceme na ľavej strane. Odčítame 3x od oboch strán: 5x − 3x + 2 = 10, teda 2x + 2 = 10.','Číslo 2 prenesieme doprava (odčítame ho): 2x = 10 − 2 = 8.','Vydelíme 2: x = 4.'],'Ľavá: 5·4+2=22, pravá: 3·4+10=22 ✓'),
+inp(2,'Vyrieš rovnicu.','7x − 3 = 4x + 12',5,'Odčítaj 4x a potom pripočítaj 3.',['Odčítame 4x od oboch strán: 3x − 3 = 12.','Pripočítame 3: 3x = 15.','Vydelíme 3: x = 5.'],'Ľavá: 7·5−3=32, pravá: 4·5+12=32 ✓'),
+mc(2,'Aký je koreň rovnice?','2x + 9 = 5x',['x = 9','x = 3','x = −3','x = 1,5'],1,'Prenes 2x na pravú stranu (odčítaj ho od oboch strán).',['x-ká sú na oboch stranách. Odčítame 2x: 9 = 5x − 2x, teda 9 = 3x.','Vydelíme 3: x = 3.'],'Ľavá: 2·3+9=15, pravá: 5·3=15 ✓'),
+inp(2,'Pozor, výsledok je záporný.','4x − 7 = 6x + 1',-4,'Odčítaj 4x (alebo 6x) a pozor na znamienka.',['Odčítame 4x od oboch strán: −7 = 2x + 1.','Odčítame 1: −8 = 2x.','Vydelíme 2: x = −4.'],'Ľavá: 4·(−4)−7=−23, pravá: 6·(−4)+1=−23 ✓'),
+err(2,['3x + 4 = x + 10','3x + x = 10 − 4','4x = 6','x = 1,5'],1,'Pri prenesení člena x na druhú stranu sa mení znamienko.',['Chyba je v 2. riadku. Člen x sme preniesli doľava, ale musí zmeniť znamienko: z +x je −x.','Správne: 3x − x = 10 − 4, teda 2x = 6 a x = 3.','Skúška: 3·3+4=13 a 3+10=13 ✓']),
+tf(2,'Pravda alebo nepravda? Ak prenesieme člen 5x z pravej strany rovnice na ľavú, na ľavej strane bude +5x.','',false,'Pri prenesení cez rovnítko sa znamienko mení na opačné.',['Je to nepravda. Pri prenesení cez rovnítko sa znamienko mení, takže bude −5x.','Príklad: 2x = 5x + 3 → 2x − 5x = 3.']),
+inp(2,'Vyrieš rovnicu.','8 − x = 2x − 1',3,'Pripočítaj x k obom stranám a pripočítaj 1.',['Pripočítame x k obom stranám: 8 = 3x − 1.','Pripočítame 1: 9 = 3x.','Vydelíme 3: x = 3.'],'Ľavá: 8−3=5, pravá: 2·3−1=5 ✓'),
+mc(2,'Aký je koreň rovnice?','9x + 1 = 4x − 14',['x = −3','x = 3','x = −15/13','x = −1'],0,'Odčítaj 4x a potom odčítaj 1.',['Odčítame 4x: 5x + 1 = −14.','Odčítame 1: 5x = −15.','Vydelíme 5: x = −3.'],'Ľavá: 9·(−3)+1=−26, pravá: 4·(−3)−14=−26 ✓'),
+/* ÚROVEŇ 4 */
+inp(3,'Najprv sa zbav zátvorky (roznásob), alebo vydeľ celú rovnicu.','2(x + 3) = 14',4,'2(x + 3) = 2x + 6.',['Roznásobíme: 2·x + 2·3 = 2x + 6, takže 2x + 6 = 14.','Odčítame 6: 2x = 8.','Vydelíme 2: x = 4.'],'2·(4+3)=14 ✓'),
+inp(3,'Vyrieš rovnicu.','3(x − 2) = 9',5,'3(x − 2) = 3x − 6.',['Roznásobíme: 3x − 6 = 9.','Pripočítame 6: 3x = 15.','x = 5.'],'3·(5−2)=9 ✓'),
+mc(3,'Ako vyzerá rovnica 3(x + 4) = 21 po roznásobení zátvorky?','3(x + 4) = 21',['3x + 4 = 21','3x + 12 = 21','x + 12 = 21','3x + 7 = 21'],1,'Číslo pred zátvorkou vynásobíme každým členom v zátvorke.',['Číslo 3 vynásobíme oboma členmi v zátvorke: 3·x = 3x a 3·4 = 12.','Dostaneme 3x + 12 = 21. Potom 3x = 9 a x = 3.'],'3·(3+4)=21 ✓'),
+inp(3,'Vyrieš rovnicu.','2(x + 5) = x + 14',4,'Roznásob ľavú stranu, potom odčítaj x.',['Roznásobíme: 2x + 10 = x + 14.','Odčítame x: x + 10 = 14.','Odčítame 10: x = 4.'],'Ľavá: 2·9=18, pravá: 4+14=18 ✓'),
+err(3,['5 − (x + 2) = 1','5 − x + 2 = 1','7 − x = 1','x = 6'],1,'Pred zátvorkou je mínus. Čo sa stane so znamienkami v zátvorke?',['Chyba je v 2. riadku. Pred zátvorkou je mínus, preto sa zmenia znamienka všetkých členov v zátvorke: −(x + 2) = −x − 2.','Správne: 5 − x − 2 = 1 → 3 − x = 1 → −x = −2 → x = 2.','Skúška: 5 − (2 + 2) = 1 ✓']),
+tf(3,'Pravda alebo nepravda? Platí, že −(x − 4) = −x − 4.','',false,'Mínus pred zátvorkou zmení znamienko každého člena v zátvorke.',['Je to nepravda. −(x − 4) = −x + 4, pretože −(−4) = +4.','Mínus pred zátvorkou mení znamienka všetkých členov.']),
+inp(3,'Zátvorky sú na oboch stranách.','3(x − 1) = 2(x + 4)',11,'Roznásob obe zátvorky.',['Ľavá: 3x − 3. Pravá: 2x + 8. Rovnica: 3x − 3 = 2x + 8.','Odčítame 2x: x − 3 = 8.','Pripočítame 3: x = 11.'],'Ľavá: 3·10=30, pravá: 2·15=30 ✓'),
+inp(3,'Pozor na mínus pred druhou zátvorkou!','2(x + 4) − 3(x − 1) = 6',5,'−3(x − 1) = −3x + 3.',['Roznásobíme: 2x + 8 − 3x + 3 = 6.','Zlúčime: −x + 11 = 6.','Odčítame 11: −x = −5, teda x = 5.'],'2·9 − 3·4 = 18 − 12 = 6 ✓'),
+/* ÚROVEŇ 5 */
+inp(4,'Zlomok: najprv izoluj člen so zlomkom.','[x|2] + 3 = 7',8,'Odčítaj 3, potom vynásob 2.',['Odčítame 3: x/2 = 4.','Vynásobíme obe strany 2: x = 8.'],'8 : 2 + 3 = 7 ✓'),
+inp(4,'Odstráň menovateľov vynásobením spoločným násobkom.','[x|2] + [x|3] = 10',12,'Vynásob celú rovnicu číslom 6.',['Spoločný násobok 2 a 3 je 6. Vynásobíme každý člen číslom 6: 3x + 2x = 60.','5x = 60.','x = 12.'],'12:2 + 12:3 = 6 + 4 = 10 ✓'),
+mc(4,'Čo môžeme povedať o riešení rovnice?','2(x + 3) = 2x + 5',['x = 0','x = −3','nemá riešenie','má nekonečne veľa riešení'],2,'Roznásob a skús odčítať 2x.',['Roznásobíme: 2x + 6 = 2x + 5.','Odčítame 2x: 6 = 5, čo nikdy neplatí.','Rovnica nemá riešenie.']),
+mc(4,'Čo môžeme povedať o riešení rovnice?','3(x − 1) = 3x − 3',['nemá riešenie','x = 0','x = 1','má nekonečne veľa riešení'],3,'Roznásob ľavú stranu.',['Roznásobíme: 3x − 3 = 3x − 3.','Obe strany sú rovnaké pre každé x (po odčítaní 3x vyjde −3 = −3).','Rovnica má nekonečne veľa riešení.']),
+inp(4,'Slovná úloha: Myslím si číslo. Keď ho zdvojnásobím a pripočítam 7, dostanem 25. Aké číslo si myslím?','2x + 7 = 25',9,'Neznáme číslo je x. Zdvojnásobiť = 2x, pripočítať 7 = + 7.',['Číslo označíme x. Zdvojnásobiť: 2x, pripočítať 7: 2x + 7 = 25.','Odčítame 7: 2x = 18.','x = 9.'],'2·9 + 7 = 25 ✓'),
+mc(4,'Slovná úloha: Peter je o 4 roky starší ako Jana. Spolu majú 30 rokov. Jana má x rokov. Ktorá rovnica zodpovedá úlohe?','',['x + 4 = 30','x + (x + 4) = 30','x + (x − 4) = 30','4x = 30'],1,'Ak má Jana x rokov, koľko má Peter?',['Jana má x rokov, Peter je starší o 4, teda x + 4.','Spolu: x + (x + 4) = 30.','Vyriešime: 2x + 4 = 30, 2x = 26, x = 13. Jana má 13, Peter 17.']),
+inp(4,'Slovná úloha: Dĺžka obdĺžnika je o 3 cm väčšia ako jeho šírka. Obvod je 26 cm. Aká je šírka (v cm)?','2(x + x + 3) = 26',5,'Šírka x, dĺžka x + 3. Obvod = 2·(a + b).',['Šírka x, dĺžka x + 3. Obvod: 2(x + x + 3) = 26.','Zlúčime: 2(2x + 3) = 26 → 4x + 6 = 26 → 4x = 20.','x = 5 cm (dĺžka je 8 cm).'],'2·(5+8)=26 ✓'),
+inp(4,'Finále! Odstráň menovateľov (vynásob 6).','[x − 1|2] = [x + 1|3]',5,'Vynásob obe strany 6: 3(x − 1) = 2(x + 1).',['Vynásobíme obe strany 6: 3(x − 1) = 2(x + 1).','Roznásobíme: 3x − 3 = 2x + 2.','Odčítame 2x a pripočítame 3: x = 5.'],'4:2 = 2 a 6:3 = 2 ✓')
+];
+
+var cur,startIdx,order,score,first,att,played,lvlFirst,lvlPlayed,hintUsed,sel,answered;
+
+function F(s){return String(s).replace(/\[([^|\]]+)\|([^\]]+)\]/g,'<span class="fr"><span>$1</span><span>$2</span></span>')}
+function $(id){return document.getElementById(id)}
+function show(id){['start','game','end'].forEach(function(x){$(x).classList.toggle('hidden',x!==id)})}
+
+function showStart(){show('start');window.scrollTo(0,0)}
+(function(){var h='';for(var i=0;i<5;i++)h+='<button class="btn sec" onclick="startGame('+(i*8)+')">Úroveň '+(i+1)+': '+LV[i]+'</button>';$('lvlBtns').innerHTML=h})();
+
+function startGame(from){startIdx=from;cur=from;score=0;first=0;played=0;lvlFirst=[0,0,0,0,0];lvlPlayed=[0,0,0,0,0];show('game');load()}
+
+function load(){
+  var t=TASKS[cur];att=0;hintUsed=false;sel=null;answered=false;
+  $('tNum').textContent='Úloha '+(cur+1)+' / 40';
+  $('tScore').textContent=score;$('tFirst').textContent=first;
+  $('bar').style.width=(cur/40*100)+'%';
+  $('tLvl').textContent='Úroveň '+(t.l+1)+': '+LV[t.l];
+  $('qText').innerHTML=F(t.q);
+  $('qEq').innerHTML=F(t.eq);$('qEq').classList.toggle('hidden',!t.eq);
+  $('hintBox').classList.add('hidden');$('fb').innerHTML='';$('fbBtns').innerHTML='';
+  $('bHint').classList.remove('hidden');$('bCheck').classList.remove('hidden');
+  buildAns();window.scrollTo(0,0);
+}
+
+function buildAns(){
+  var t=TASKS[cur],a=$('ans'),h='';
+  if(t.t==='inp'){h='<input type="text" id="inp" autocomplete="off" inputmode="text" placeholder="x = ?" onkeydown="if(event.key===\'Enter\')check()">';a.innerHTML='<div class="row"><b style="font-size:1.5rem">x =</b>'+h+'</div>';setTimeout(function(){$('inp').focus()},50);return}
+  var cls=t.t==='tf'?'opts tf':'opts';
+  t.opts.forEach(function(o,i){
+    var lab=t.t==='err'?('<b>'+(i+1)+'.</b> &nbsp;'+F(o)):F(o);
+    h+='<button class="opt" id="o'+i+'" onclick="pick('+i+')">'+lab+'</button>';
+  });
+  a.innerHTML='<div class="'+cls+'">'+h+'</div>';
+}
+function pick(i){if(answered)return;var t=TASKS[cur];sel=i;t.opts.forEach(function(_,k){$('o'+k).classList.toggle('sel',k===i)})}
+
+function parseNum(s){
+  s=s.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/,/g,'.').replace(/^x=/i,'');
+  if(!s)return NaN;
+  if(s.indexOf('/')>0){var p=s.split('/');if(p.length!==2)return NaN;var a=Number(p[0]),b=Number(p[1]);return b===0?NaN:a/b}
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)?Number(s):NaN;
+}
+function showHint(){var t=TASKS[cur];hintUsed=true;$('hintBox').innerHTML='💡 <b>Nápoveda:</b> '+F(t.hint);$('hintBox').classList.remove('hidden')}
+
+function check(){
+  if(answered)return;
+  var t=TASKS[cur],ok;
+  if(t.t==='inp'){
+    var v=parseNum($('inp').value);
+    if(isNaN(v)){$('fb').innerHTML='<div class="fb bad"><h3>Zadaj číslo</h3>Napíš hodnotu x ako číslo, napr. 5, −3 alebo 2,5.</div>';return}
+    ok=Math.abs(v-t.a)<1e-9;
+  }else{
+    if(sel===null){$('fb').innerHTML='<div class="fb bad"><h3>Vyber odpoveď</h3>Najprv klikni na jednu z možností.</div>';return}
+    ok=sel===t.c;
+  }
+  att++;
+  if(ok)good();else bad();
+}
+
+function steps(t){return '<ol>'+t.expl.map(function(s){return '<li>'+F(s)+'</li>'}).join('')+'</ol>'}
+
+function good(){
+  var t=TASKS[cur];answered=true;
+  var pts=att===1?10:(att===2?5:3);if(att===1&&hintUsed)pts=8;
+  score+=pts;played++;lvlPlayed[t.l]++;
+  if(att===1){first++;lvlFirst[t.l]++}
+  var pr=['Výborne! 🎉','Skvelé! 👏','Presne tak! ✅','Perfektné! 🌟'];
+  var msg=att===1?pr[cur%4]:'Super, že si to nevzdal – chyby nás učia! 💪';
+  $('tScore').textContent=score;$('tFirst').textContent=first;
+  $('bar').style.width=((cur+1)/40*100)+'%';
+  if(t.t==='inp'){$('inp').disabled=true}else{t.opts.forEach(function(_,k){$('o'+k).disabled=true;if(k===t.c)$('o'+k).classList.add('right')})}
+  $('fb').innerHTML='<div class="fb good"><h3>'+msg+' (+'+pts+' b.)</h3><b>Zhrnutie postupu:</b>'+steps(t)+(t.chk?'<div class="chk">Skúška: '+F(t.chk)+'</div>':'')+'</div>';
+  $('bCheck').classList.add('hidden');$('bHint').classList.add('hidden');
+  var last=cur===39;
+  $('fbBtns').innerHTML='<button class="btn" onclick="next()">'+(last?'Zobraziť výsledky':'Ďalšia úloha →')+'</button>';
+  $('fbBtns').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function bad(){
+  var t=TASKS[cur];
+  if(t.t==='inp'){$('inp').disabled=true}else{t.opts.forEach(function(_,k){$('o'+k).disabled=true});$('o'+sel).classList.add('wrong')}
+  answered=true;
+  $('fb').innerHTML='<div class="fb bad"><h3>Takmer – poďme si to prejsť krok za krokom 🙂</h3>'+steps(t)+'<div>Teraz to skús znova!</div></div>';
+  $('bCheck').classList.add('hidden');
+  $('fbBtns').innerHTML='<button class="btn" onclick="retry()">🔁 Skúsiť znova</button>';
+  $('fbBtns').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function retry(){
+  var t=TASKS[cur];answered=false;sel=null;
+  $('fb').innerHTML='';$('fbBtns').innerHTML='';$('bCheck').classList.remove('hidden');
+  if(t.t==='inp'){$('inp').disabled=false;$('inp').value='';$('inp').focus()}
+  else{t.opts.forEach(function(_,k){var b=$('o'+k);b.disabled=false;b.classList.remove('sel','wrong')})}
+}
+
+function next(){cur++;if(cur>=40)finish();else load()}
+
+function finish(){
+  show('end');
+  var total=40-startIdx>40?40:40-startIdx;
+  var cnt=0;for(var i=0;i<5;i++)cnt+=lvlPlayed[i];
+  var pct=cnt?Math.round(first/cnt*100):0;
+  $('ePct').textContent=pct+' %';
+  $('eScore').textContent=score;$('eFirst').textContent=first+' / '+cnt;
+  $('eMsg').textContent=pct>=85?'Úžasné! Si skutočný majster rovníc! 🏆':pct>=60?'Dobrá práca! Základy už zvládaš, pár vecí si ešte precvič. 👍':pct>=35?'Dobrý začiatok! Pri opakovaní sa ti to bude dariť čoraz lepšie. 💪':'Nevzdávaj sa! Skús hru znova – vysvetlenia ti pomôžu pochopiť postup. 🌱';
+  var h='';
+  for(var j=0;j<5;j++){
+    var tag,txt;
+    if(!lvlPlayed[j]){tag='n';txt='nehrané'}
+    else{var r=lvlFirst[j]/lvlPlayed[j];
+      if(r>=0.75){tag='s';txt='silná stránka'}else if(r>=0.5){tag='m';txt='ešte dopracovať'}else{tag='w';txt='treba precvičiť'}}
+    h+='<div class="lrow"><span><b>Úroveň '+(j+1)+':</b> '+LV[j]+(lvlPlayed[j]?' ('+lvlFirst[j]+'/'+lvlPlayed[j]+' na prvý pokus)':'')+'</span><span class="tag '+tag+'">'+txt+'</span></div>';
+  }
+  $('eLvls').innerHTML=h;
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>

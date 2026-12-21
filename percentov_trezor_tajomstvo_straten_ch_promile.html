@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percentový trezor: Tajomstvo stratených promile</title>
+    <style>
+        /* Zákaz externých závislostí - moderné systémové písma */
+        :root {
+            --bg-dark: #06101e;
+            --bg-card: #0c1b33;
+            --bg-card-hover: #13284a;
+            --gold: #f59e0b;
+            --gold-light: #fcd34d;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: rgba(245, 158, 11, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top center, #0f2547 0%, var(--bg-dark) 70%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            overflow-x: hidden;
+        }
+
+        /* Hlavný kontajner trezoru */
+        .app-container {
+            width: 100%;
+            max-width: 780px;
+            background: rgba(12, 27, 51, 0.92);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(245, 158, 11, 0.08);
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        /* Dekoratívna horná línia */
+        .top-accent {
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(90deg, var(--emerald), var(--gold), var(--emerald));
+        }
+
+        .content-padding {
+            padding: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .content-padding {
+                padding: 1.25rem;
+            }
+        }
+
+        /* Obrazovky */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+            70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .shake-anim {
+            animation: shake 0.4s ease;
+        }
+
+        .glow-anim {
+            animation: pulseGlow 0.8s ease;
+        }
+
+        /* Úvodná obrazovka */
+        .intro-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--gold-light);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .game-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            background: linear-gradient(135deg, #ffffff 30%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .game-title { font-size: 1.65rem; }
+        }
+
+        /* Kruhový avatar učiteľa */
+        .avatar-wrapper {
+            width: 150px;
+            height: 150px;
+            margin: 1.5rem auto;
+            border-radius: 50%;
+            padding: 4px;
+            background: #ffffff;
+            border: 4px solid var(--gold);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .avatar-wrapper img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            background-color: #ffffff;
+        }
+
+        /* Bublina s uvítacou hláškou */
+        .teacher-quote {
+            background: rgba(15, 23, 42, 0.8);
+            border-left: 4px solid var(--gold);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            margin: 1.5rem 0 2rem;
+            position: relative;
+            font-style: italic;
+        }
+
+        /* Tlačidlá */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2rem;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold), #d97706);
+            color: #06101e;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--emerald), var(--emerald-dark));
+            color: white;
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Priebeh hry - horná lišta */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .stat-pill.score { color: var(--gold-light); border-color: rgba(245, 158, 11, 0.3); }
+        .stat-pill.streak { color: #34d399; border-color: rgba(16, 185, 129, 0.3); }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--emerald), var(--gold));
+            border-radius: 999px;
+            transition: width 0.4s ease;
+        }
+
+        /* Karta otázky */
+        .question-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .level-tag {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            letter-spacing: 0.04em;
+        }
+
+        .level-1 { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .level-2 { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .level-3 { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+        .illustration-box {
+            width: 100%;
+            height: 130px;
+            background: rgba(6, 16, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            padding: 0.75rem;
+        }
+
+        .illustration-box svg {
+            max-height: 100%;
+            max-width: 100%;
+        }
+
+        .question-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--gold-light);
+            margin-bottom: 0.5rem;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            line-height: 1.55;
+            margin-bottom: 1.5rem;
+            color: #f1f5f9;
+        }
+
+        /* Možnosti odpovedí */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 550px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 58px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.85;
+        }
+
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.25) !important;
+            border-color: var(--emerald) !important;
+            color: #6ee7b7 !important;
+            opacity: 1 !important;
+        }
+
+        .option-btn.wrong {
+            background: rgba(239, 68, 68, 0.25) !important;
+            border-color: var(--danger) !important;
+            color: #fca5a5 !important;
+            opacity: 1 !important;
+        }
+
+        /* Číselný vstup */
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 480px) {
+            .input-group {
+                flex-direction: column;
+            }
+        }
+
+        .number-input {
+            flex: 1;
+            background: rgba(6, 16, 30, 0.8);
+            border: 2px solid rgba(245, 158, 11, 0.4);
+            border-radius: 14px;
+            padding: 0.9rem 1.25rem;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .number-input:focus {
+            border-color: var(--gold-light);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, var(--gold), #d97706);
+            color: #06101e;
+            padding: 0.9rem 2rem;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        /* Spätná väzba */
+        .feedback-box {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            border-radius: 14px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+
+        .feedback-box.error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+        }
+
+        .feedback-title {
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .feedback-box.success .feedback-title { color: #6ee7b7; }
+        .feedback-box.error .feedback-title { color: #fca5a5; }
+
+        .feedback-text {
+            color: #e2e8f0;
+            line-height: 1.5;
+            font-size: 0.98rem;
+        }
+
+        /* Záverečná obrazovka */
+        .result-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 1.5rem auto;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, rgba(16, 185, 129, 0.15) 100%);
+            border: 4px solid var(--gold);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.25);
+        }
+
+        .result-score-big {
+            font-size: 2.4rem;
+            font-weight: 900;
+            color: var(--gold-light);
+            line-height: 1;
+        }
+
+        .result-percent {
+            font-size: 1rem;
+            color: var(--emerald);
+            font-weight: 700;
+            margin-top: 0.35rem;
+        }
+
+        .rank-title {
+            font-size: 1.65rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.75rem;
+            color: #fff;
+        }
+
+        .rank-desc {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.55;
+            margin-bottom: 2rem;
+            max-width: 550px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+        }
+
+        .summary-card .val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--gold-light);
+        }
+
+        .summary-card .lbl {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app-card">
+    <div class="top-accent"></div>
+
+    <!-- 1. ÚVODNÁ OBRAZOVKA -->
+    <div class="screen active content-padding" id="screen-start">
+        <div class="intro-header">
+            <div class="badge">🔐 Misia pre 7. ročník ZŠ</div>
+            <h1 class="game-title">Percentový trezor:<br>Tajomstvo stratených promile</h1>
+        </div>
+
+        <div class="avatar-wrapper">
+            <!-- Záložný SVG portrét TESTOKAZI (zobrazí sa vždy, ak sa nenájde avatar.jpeg) -->
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block;border-radius:50%;">
+                <circle cx="100" cy="100" r="96" fill="#5b7c8d" stroke="#1e293b" stroke-width="6"/>
+                <circle cx="100" cy="100" r="82" fill="#7898a8" stroke="#0f172a" stroke-width="2"/>
+                <path id="tArc" d="M 28,100 A 72,72 0 1,1 172,100" fill="none"/>
+                <text font-family="sans-serif" font-size="21" font-weight="900" fill="#ffffff" stroke="#0f172a" stroke-width="1" letter-spacing="2">
+                    <textPath href="#tArc" startOffset="50%" text-anchor="middle">TESTOKAZI</textPath>
+                </text>
+                <path d="M52 175 Q100 128 148 175 Z" fill="#1e293b"/>
+                <circle cx="100" cy="102" r="36" fill="#fed7aa"/>
+                <path d="M64 92 Q68 62 100 60 Q132 62 136 92 Q122 76 100 76 Q78 76 64 92 Z" fill="#475569"/>
+                <rect x="76" y="96" width="19" height="12" rx="4" fill="none" stroke="#0f172a" stroke-width="3"/>
+                <rect x="105" y="96" width="19" height="12" rx="4" fill="none" stroke="#0f172a" stroke-width="3"/>
+                <line x1="95" y1="102" x2="105" y2="102" stroke="#0f172a" stroke-width="3"/>
+                <circle cx="85.5" cy="102" r="2.5" fill="#0f172a"/>
+                <circle cx="114.5" cy="102" r="2.5" fill="#0f172a"/>
+                <path d="M88 120 Q100 128 112 120" fill="none" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>
+                <text x="32" y="112" fill="#0f172a" font-size="18" font-weight="bold" font-family="serif">π</text>
+                <text x="152" y="112" fill="#0f172a" font-size="18" font-weight="bold" font-family="sans-serif">%</text>
+            </svg>
+            <!-- Skutočný avatar.jpeg sa zobrazí ponad SVG, ak existuje v tom istom priečinku -->
+            <img src="avatar.jpeg" alt="Avatar učiteľa - TESTOKAZI" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:none;" onload="this.style.display='block';" onerror="this.style.display='none';">
+        </div>
+
+        <div class="teacher-quote">
+            „Ahojte siedmaci! Pripravil som pre vás únikovú hru plnú percentových chytákov a zaujímavostí. Dokážete odomknúť trezor?“
+        </div>
+
+        <button class="btn btn-primary" onclick="startGame()">
+            🔓 Spustiť misiu
+        </button>
+    </div>
+
+    <!-- 2. HRACIA OBRAZOVKA -->
+    <div class="screen content-padding" id="screen-game">
+        <div class="stats-bar">
+            <div class="stat-pill" id="q-counter">🔒 Otázka 1 / 15</div>
+            <div style="display: flex; gap: 0.5rem;">
+                <div class="stat-pill streak" id="streak-counter">🔥 Séria: 0</div>
+                <div class="stat-pill score" id="score-counter">⭐ Skóre: 0</div>
+            </div>
+        </div>
+
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-meta">
+            <span class="level-tag level-1" id="level-badge">Úroveň 1: Zahrievacie chytáky</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted);" id="q-type-label">Výber z možností</span>
+        </div>
+
+        <div class="illustration-box" id="svg-container">
+            <!-- SVG ilustrácia sa vloží dynamicky -->
+        </div>
+
+        <h2 class="question-title" id="q-title">Názov otázky</h2>
+        <p class="question-text" id="q-text">Text otázky...</p>
+
+        <div id="interaction-area">
+            <!-- Možnosti / Pravda-Nepravda / Vstup sa vložia dynamicky -->
+        </div>
+
+        <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title">Správne!</div>
+            <p class="feedback-text" id="feedback-text">Vysvetlenie...</p>
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Ďalší zámok ➜</button>
+        </div>
+    </div>
+
+    <!-- 3. ZÁVEREČNÁ OBRAZOVKA -->
+    <div class="screen content-padding" id="screen-end">
+        <div class="intro-header">
+            <div class="badge">🏆 Misia ukončená</div>
+            <h1 class="game-title">Trezorové vyhodnotenie</h1>
+        </div>
+
+        <div class="result-circle">
+            <div class="result-score-big" id="final-score">15 / 15</div>
+            <div class="result-percent" id="final-percent">100 %</div>
+        </div>
+
+        <h2 class="rank-title" id="rank-title">Majster percentového trezoru</h2>
+        <p class="rank-desc" id="rank-desc">Skvelý výkon! Žiadny chyták ťa nezastavil.</p>
+
+        <div class="summary-stats">
+            <div class="summary-card">
+                <div class="val" id="stat-correct">15</div>
+                <div class="lbl">Správnych</div>
+            </div>
+            <div class="summary-card">
+                <div class="val" id="stat-wrong">0</div>
+                <div class="lbl">Chytákov</div>
+            </div>
+            <div class="summary-card">
+                <div class="val" id="stat-best-streak">15</div>
+                <div class="lbl">Najdlhšia séria</div>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="startGame()">
+            🔄 Hrať znova
+        </button>
+    </div>
+</div>
+
+<script>
+    // Zoznam 15 úloh presne podľa zadania + vlastné SVG ilustrácie
+    const questions = [
+        {
+            level: "Úroveň 1: Zahrievacie chytáky",
+            levelClass: "level-1",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "1. Chyták so zľavou",
+            text: "Tenisky stáli 100 €. Najprv ich zdražili o 20 % a potom zlacnili o 20 %. Koľko stoja teraz?",
+            options: ["100 €", "96 €", "104 €", "98 €"],
+            answer: "96 €",
+            explanation: "Klasický chyták! Po zdražení o 20 % stáli 120 €. Zľava 20 % sa počíta zo základu 120 €, teda 24 €. Výsledok: 120 − 24 = 96 € (nie 100 €!).",
+            svg: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M25 65 Q30 35 60 35 L95 45 L155 50 Q180 55 180 72 L25 72 Z" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+                    <rect x="23" y="70" width="159" height="10" rx="5" fill="#f8fafc"/>
+                    <line x1="75" y1="39" x2="90" y2="52" stroke="#f59e0b" stroke-width="3"/>
+                    <line x1="92" y1="43" x2="107" y2="55" stroke="#f59e0b" stroke-width="3"/>
+                    <rect x="130" y="12" width="60" height="28" rx="6" fill="#ef4444"/>
+                    <text x="160" y="31" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">+20% -20%</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 1: Zahrievacie chytáky",
+            levelClass: "level-1",
+            type: "tf",
+            typeLabel: "Pravda / Nepravda",
+            title: "2. Promile v praxi",
+            text: "Je 1 ‰ (jedno promile) z 1 litra vody presne 1 mililiter?",
+            answer: "Pravda",
+            explanation: "Pravda! 1 liter = 1 000 ml a jedno promile (1 ‰) je presne jedna tisícina. Preto 1 ‰ z 1 000 ml = 1 ml.",
+            svg: `<svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="72" y="14" width="36" height="10" rx="3" fill="#94a3b8"/>
+                    <rect x="62" y="24" width="56" height="62" rx="10" fill="#0ea5e9" opacity="0.25" stroke="#38bdf8" stroke-width="3"/>
+                    <rect x="64" y="42" width="52" height="42" rx="8" fill="#0ea5e9" opacity="0.7"/>
+                    <text x="90" y="68" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">1 ‰</text>
+                    <text x="142" y="60" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="bold">1 ml?</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 1: Zahrievacie chytáky",
+            levelClass: "level-1",
+            type: "input",
+            typeLabel: "Číselný vstup",
+            title: "3. Pizza párty",
+            text: "Ak zješ 25 % pizze a zvyšok si rozdelia traja kamaráti rovnako, koľko percent pizze dostane každý kamarát? Zadaj len číslo.",
+            answer: "25",
+            explanation: "Z celej pizze (100 %) zješ 25 %, takže zostane 75 %. Keď sa 75 % rozdelí medzi 3 kamarátov rovnako: 75 ÷ 3 = 25 % pre každého.",
+            svg: `<svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="90" cy="50" r="38" fill="#f59e0b" stroke="#fcd34d" stroke-width="4"/>
+                    <path d="M90 50 L90 12 A38 38 0 0 1 128 50 Z" fill="#0c1b33" stroke="#f59e0b" stroke-width="2"/>
+                    <line x1="90" y1="50" x2="52" y2="50" stroke="#92400e" stroke-width="2"/>
+                    <line x1="90" y1="50" x2="90" y2="88" stroke="#92400e" stroke-width="2"/>
+                    <circle cx="72" cy="34" r="4" fill="#ef4444"/>
+                    <circle cx="68" cy="65" r="4" fill="#ef4444"/>
+                    <circle cx="108" cy="68" r="4" fill="#ef4444"/>
+                    <text x="148" y="34" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="bold">÷ 3</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 1: Zahrievacie chytáky",
+            levelClass: "level-1",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "4. Percentá vs. percentuálne body",
+            text: "Banka zvýšila úrokovú sadzbu z 2 % na 4 %. O koľko percent (relatívne) vzrástla úroková sadzba?",
+            options: ["o 2 %", "o 100 %", "o 50 %", "o 4 %"],
+            answer: "o 100 %",
+            explanation: "Pozor na rozdiel! Sadzba vzrástla o 2 percentuálne body, ale relatívne sa zdvojnásobila (z 2 na 4) – teda narástla presne o 100 %!",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="45" y="55" width="35" height="30" rx="4" fill="#38bdf8"/>
+                    <text x="62" y="48" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="bold">2 %</text>
+                    <rect x="120" y="25" width="35" height="60" rx="4" fill="#10b981"/>
+                    <text x="137" y="18" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="bold">4 %</text>
+                    <path d="M88 55 L112 38" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 1: Zahrievacie chytáky",
+            levelClass: "level-1",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "5. Ľudské telo a voda",
+            text: "Približne 60 % tela dospelého človeka tvorí voda. Koľko kg vody má človek s hmotnosťou 70 kg?",
+            options: ["42 kg", "40 kg", "60 kg", "35 kg"],
+            answer: "42 kg",
+            explanation: "10 % zo 70 kg je 7 kg. 60 % je teda 6 × 7 kg = 42 kg vody.",
+            svg: `<svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M90 12 C90 12 52 52 52 72 A38 38 0 0 0 128 72 C128 52 90 12 90 12 Z" fill="#0ea5e9" opacity="0.25" stroke="#38bdf8" stroke-width="3"/>
+                    <path d="M55 60 Q90 52 125 60 A38 38 0 0 1 128 72 A38 38 0 0 1 52 72 A38 38 0 0 1 55 60 Z" fill="#0ea5e9"/>
+                    <text x="90" y="75" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">60 %</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 2: Svet financií a vedy",
+            levelClass: "level-2",
+            type: "input",
+            typeLabel: "Číselný vstup",
+            title: "6. Úrok za rok",
+            text: "Na sporiacom účte máš 500 € s ročnou úrokovou mierou 4 %. Aký bude tvoj hrubý úrok (zisk) po 1 roku? Zadaj číslo v eurách.",
+            answer: "20",
+            explanation: "1 % z 500 € je 5 €. Štyri percentá (4 %) sú 4 × 5 € = 20 €.",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="100" cy="58" rx="45" ry="30" fill="#f59e0b" stroke="#fcd34d" stroke-width="2"/>
+                    <circle cx="145" cy="56" r="10" fill="#f59e0b"/>
+                    <circle cx="122" cy="48" r="3" fill="#06101e"/>
+                    <rect x="85" y="22" width="30" height="7" rx="3" fill="#06101e"/>
+                    <circle cx="100" cy="14" r="9" fill="#fcd34d"/>
+                    <text x="100" y="18" text-anchor="middle" fill="#06101e" font-size="11" font-weight="bold">€</text>
+                    <text x="95" y="64" text-anchor="middle" fill="#06101e" font-size="14" font-weight="bold">4 %</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 2: Svet financií a vedy",
+            levelClass: "level-2",
+            type: "tf",
+            typeLabel: "Pravda / Nepravda",
+            title: "7. Zázračná matematika",
+            text: "Je 18 % z 50 rovnaké číslo ako 50 % z 18?",
+            answer: "Pravda",
+            explanation: "Pravda! Platí skvelý trik na rátanie z hlavy: a % z b = b % z a. Obe vyjadrujú presne číslo 9!",
+            svg: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="20" y="25" width="75" height="50" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+                    <text x="57" y="55" text-anchor="middle" fill="#fcd34d" font-size="14" font-weight="bold">18% z 50</text>
+                    <text x="110" y="56" text-anchor="middle" fill="#10b981" font-size="22" font-weight="bold">⇄</text>
+                    <rect x="125" y="25" width="75" height="50" rx="10" fill="#1e293b" stroke="#10b981" stroke-width="2.5"/>
+                    <text x="162" y="55" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="bold">50% z 18</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 2: Svet financií a vedy",
+            levelClass: "level-2",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "8. Vzduch okolo nás",
+            text: "Kyslík tvorí približne 21 % vzduchu. Väčšinu zvyšku (78 %) tvorí iný plyn. Ktorý?",
+            options: ["Oxid uhličitý", "Dusík", "Vodík", "Hélium"],
+            answer: "Dusík",
+            explanation: "Správne! Vzduch, ktorý dýchame, tvorí až zo 78 % dusík, z 21 % kyslík a približne 1 % tvoria vzácne plyny a oxid uhličitý.",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="100" cy="50" r="38" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                    <path d="M100 50 L100 12 A38 38 0 0 1 136 62 Z" fill="#10b981"/>
+                    <text x="82" y="58" text-anchor="middle" fill="#38bdf8" font-size="15" font-weight="bold">78 %</text>
+                    <text x="118" y="42" text-anchor="middle" fill="#06101e" font-size="10" font-weight="bold">21%</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 2: Svet financií a vedy",
+            levelClass: "level-2",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "9. Výpredajová pasca",
+            text: "V obchode majú „Zľava 50 % + ďalších 50 % pri pokladni“. Koľko percent z pôvodnej ceny zaplatíš?",
+            options: ["0 % (zadarmo)", "25 %", "50 %", "10 %"],
+            answer: "25 %",
+            explanation: "Nie 0 %! Prvá zľava 50 % zníži cenu na polovicu. Druhá zľava 50 % sa počíta z novej, polovičnej ceny – teda zaplatíš 25 % pôvodnej ceny.",
+            svg: `<svg viewBox="0 0 220 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="35,20 155,20 185,50 155,80 35,80" fill="#dc2626" stroke="#fcd34d" stroke-width="3"/>
+                    <circle cx="55" cy="50" r="8" fill="#06101e"/>
+                    <text x="115" y="45" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">-50 %</text>
+                    <text x="115" y="67" text-anchor="middle" fill="#fcd34d" font-size="14" font-weight="bold">+ -50 %</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 2: Svet financií a vedy",
+            levelClass: "level-2",
+            type: "input",
+            typeLabel: "Číselný vstup",
+            title: "10. Zisk promile",
+            text: "V mori je slanosť vody približne 35 ‰. Koľko gramov soli je v 1 kilograme (1 000 g) morskej vody? Zadaj len číslo.",
+            answer: "35",
+            explanation: "Jedno promile (1 ‰) je jedna tisícina. Z 1 000 gramov vody tvorí 35 ‰ presne 35 gramov soli.",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 60 Q35 45 60 60 T110 60 T160 60 T200 60 L200 95 L10 95 Z" fill="#0284c7" opacity="0.8"/>
+                    <path d="M10 72 Q35 60 60 72 T110 72 T160 72 T200 72 L200 95 L10 95 Z" fill="#38bdf8" opacity="0.6"/>
+                    <rect x="65" y="15" width="70" height="34" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="100" y="38" text-anchor="middle" fill="#fcd34d" font-size="18" font-weight="bold">35 ‰</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 3: Bankový trezor a boss",
+            levelClass: "level-3",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "11. Daň z úroku (reálny svet)",
+            text: "Ak ti banka pripíše hrubý úrok 100 €, štát ti na Slovensku zrazí zrážkovú daň 19 %. Koľko eur ti reálne ostane?",
+            options: ["81 €", "19 €", "89 €", "91 €"],
+            answer: "81 €",
+            explanation: "Zo 100 € si štát zoberie 19 % (teda 19 €). Tebe zostane čistý úrok: 100 − 19 = 81 €.",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="35" y="25" width="130" height="55" rx="8" fill="#1e293b" stroke="#10b981" stroke-width="3"/>
+                    <text x="100" y="53" text-anchor="middle" fill="#6ee7b7" font-size="20" font-weight="bold">100 €</text>
+                    <text x="100" y="71" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="bold">Daň: -19 %</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 3: Bankový trezor a boss",
+            levelClass: "level-3",
+            type: "mcq",
+            typeLabel: "Výber z možností",
+            title: "12. Batéria mobilu",
+            text: "Mobil má 80 % batérie. Pri hraní hry sa minie 25 % z aktuálneho stavu batérie. Koľko percent batérie ti ostane?",
+            options: ["55 %", "60 %", "65 %", "50 %"],
+            answer: "60 %",
+            explanation: "Chyták! Nemíňaš 25 percentuálnych bodov, ale 25 % (štvrtinu) z aktuálnych 80 %. Štvrtina z 80 je 20. Zostane ti: 80 − 20 = 60 %.",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="40" y="28" width="110" height="44" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+                    <rect x="150" y="40" width="8" height="20" rx="2" fill="#94a3b8"/>
+                    <rect x="46" y="34" width="78" height="32" rx="4" fill="#10b981"/>
+                    <text x="85" y="55" text-anchor="middle" fill="#06101e" font-size="15" font-weight="bold">80 %</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 3: Bankový trezor a boss",
+            levelClass: "level-3",
+            type: "tf",
+            typeLabel: "Pravda / Nepravda",
+            title: "13. Polovica a dve štvrtiny",
+            text: "Platí, že ak sa cena najprv zníži o 10 % a potom zvýši o 10 %, dostaneš sa na pôvodnú cenu?",
+            answer: "Nepravda",
+            explanation: "Nepravda! Zo 100 € klesne na 90 €. Zvýšenie o 10 % z 90 € je +9 €, takže výsledná cena je 99 € (99 % pôvodnej ceny).",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="30" y="25" width="140" height="50" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="3"/>
+                    <text x="100" y="56" text-anchor="middle" fill="#fca5a5" font-size="17" font-weight="bold">-10 % ➜ +10 %</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 3: Bankový trezor a boss",
+            levelClass: "level-3",
+            type: "input",
+            typeLabel: "Číselný vstup",
+            title: "14. Základ z časti",
+            text: "Ak 15 % z ceny bicykla je 45 €, koľko eur stál celý bicykel (základ)? Zadaj len číslo.",
+            answer: "300",
+            explanation: "Ak 15 % je 45 €, tak 1 % je 45 ÷ 15 = 3 €. Celý základ (100 %) je teda 100 × 3 = 300 €.",
+            svg: `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="60" cy="65" r="20" fill="none" stroke="#f59e0b" stroke-width="3"/>
+                    <circle cx="140" cy="65" r="20" fill="none" stroke="#f59e0b" stroke-width="3"/>
+                    <line x1="60" y1="65" x2="95" y2="38" stroke="#10b981" stroke-width="3"/>
+                    <line x1="95" y1="38" x2="140" y2="65" stroke="#10b981" stroke-width="3"/>
+                    <text x="100" y="24" text-anchor="middle" fill="#fcd34d" font-size="14" font-weight="bold">15 % = 45 €</text>
+                  </svg>`
+        },
+        {
+            level: "Úroveň 3: Bankový trezor a boss",
+            levelClass: "level-3",
+            type: "mcq",
+            typeLabel: "Finálová trezorová výzva",
+            title: "15. Finálny kód trezora",
+            text: "Trezor má kód zložený z: 10 % z 200 a 5 ‰ z 2000. Aký je súčet týchto dvoch čísel?",
+            options: ["30", "25", "120", "40"],
+            answer: "30",
+            explanation: "10 % z 200 je 20. 5 ‰ (päť tisícin) z 2 000 je 10. Ich súčet je 20 + 10 = 30. Trezor je odomknutý!",
+            svg: `<svg viewBox="0 0 180 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="45" y="12" width="90" height="76" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="4"/>
+                    <circle cx="90" cy="50" r="22" fill="#0f172a" stroke="#10b981" stroke-width="3"/>
+                    <line x1="90" y1="28" x2="90" y2="72" stroke="#f59e0b" stroke-width="3"/>
+                    <line x1="68" y1="50" x2="112" y2="50" stroke="#f59e0b" stroke-width="3"/>
+                    <circle cx="90" cy="50" r="6" fill="#fcd34d"/>
+                  </svg>`
+        }
+    ];
+
+    // Stav hry
+    let currentIdx = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let answered = false;
+
+    // Elementy DOM
+    const screenStart = document.getElementById('screen-start');
+    const screenGame = document.getElementById('screen-game');
+    const screenEnd = document.getElementById('screen-end');
+    const appCard = document.getElementById('app-card');
+
+    function showScreen(screen) {
+        [screenStart, screenGame, screenEnd].forEach(s => s.classList.remove('active'));
+        screen.classList.add('active');
+    }
+
+    function startGame() {
+        currentIdx = 0;
+        score = 0;
+        streak = 0;
+        bestStreak = 0;
+        answered = false;
+        showScreen(screenGame);
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        answered = false;
+        const q = questions[currentIdx];
+
+        // Aktualizácia hornej lišty
+        document.getElementById('q-counter').textContent = `🔒 Otázka ${currentIdx + 1} / ${questions.length}`;
+        document.getElementById('score-counter').textContent = `⭐ Skóre: ${score}`;
+        document.getElementById('streak-counter').textContent = `🔥 Séria: ${streak}`;
+        document.getElementById('progress-fill').style.width = `${((currentIdx) / questions.length) * 100}%`;
+
+        // Metadata a SVG
+        const levelBadge = document.getElementById('level-badge');
+        levelBadge.textContent = q.level;
+        levelBadge.className = `level-tag ${q.levelClass}`;
+        document.getElementById('q-type-label').textContent = q.typeLabel;
+        document.getElementById('svg-container').innerHTML = q.svg;
+
+        // Texty
+        document.getElementById('q-title').textContent = q.title;
+        document.getElementById('q-text').textContent = q.text;
+
+        // Reset spätnej väzby
+        const fb = document.getElementById('feedback-box');
+        fb.classList.remove('show', 'success', 'error');
+
+        // Generovanie interakcie podľa typu
+        const area = document.getElementById('interaction-area');
+        area.innerHTML = '';
+
+        if (q.type === 'mcq') {
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+            area.appendChild(grid);
+        } else if (q.type === 'tf') {
+            const grid = document.createElement('div');
+            grid.className = 'options-grid';
+            ['Pravda', 'Nepravda'].forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt === 'Pravda' ? '✅ Pravda' : '❌ Nepravda';
+                btn.onclick = () => checkAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+            area.appendChild(grid);
+        } else if (q.type === 'input') {
+            const group = document.createElement('div');
+            group.className = 'input-group';
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.inputMode = 'decimal';
+            input.className = 'number-input';
+            input.placeholder = 'Zadaj číslo...';
+            input.id = 'num-answer-input';
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkInputAnswer();
+            });
+
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'btn-submit';
+            submitBtn.id = 'num-submit-btn';
+            submitBtn.textContent = 'Overiť';
+            submitBtn.onclick = checkInputAnswer;
+
+            group.appendChild(input);
+            group.appendChild(submitBtn);
+            area.appendChild(group);
+        }
+
+        // Text tlačidla ďalšej otázky
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.textContent = (currentIdx === questions.length - 1)
+            ? 'Otvoriť trezor a zobraziť výsledok 🏆'
+            : 'Ďalší zámok ➜';
+    }
+
+    function checkInputAnswer() {
+        if (answered) return;
+        const input = document.getElementById('num-answer-input');
+        const val = input.value.trim().replace(',', '.');
+        if (!val) return;
+        input.disabled = true;
+        document.getElementById('num-submit-btn').disabled = true;
+        checkAnswer(val, null);
+    }
+
+    function checkAnswer(userAnswer, clickedBtn) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentIdx];
+        const isCorrect = (userAnswer.toString().toLowerCase() === q.answer.toString().toLowerCase());
+
+        // Zvýraznenie tlačidiel pri MCQ / Pravda-Nepravda
+        if (q.type === 'mcq' || q.type === 'tf') {
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                const btnText = btn.textContent.replace('✅ ', '').replace('❌ ', '');
+                if (btnText === q.answer) {
+                    btn.classList.add('correct');
+                }
+            });
+            if (!isCorrect && clickedBtn) {
+                clickedBtn.classList.add('wrong');
+            }
+        }
+
+        // Aktualizácia skóre a série
+        const fb = document.getElementById('feedback-box');
+        const fbTitle = document.getElementById('feedback-title');
+        const fbText = document.getElementById('feedback-text');
+
+        if (isCorrect) {
+            score++;
+            streak++;
+            if (streak > bestStreak) bestStreak = streak;
+            fb.className = 'feedback-box show success';
+            fbTitle.textContent = '🎉 Výborne! Zámok povolil.';
+            appCard.classList.add('glow-anim');
+            setTimeout(() => appCard.classList.remove('glow-anim'), 800);
+        } else {
+            streak = 0;
+            fb.className = 'feedback-box show error';
+            fbTitle.textContent = `⚠️ Pozor, chyták! Správna odpoveď: ${q.answer}`;
+            appCard.classList.add('shake-anim');
+            setTimeout(() => appCard.classList.remove('shake-anim'), 400);
+        }
+
+        fbText.textContent = q.explanation;
+
+        // Okamžitá aktualizácia počítadiel
+        document.getElementById('score-counter').textContent = `⭐ Skóre: ${score}`;
+        document.getElementById('streak-counter').textContent = `🔥 Séria: ${streak}`;
+    }
+
+    function nextQuestion() {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            loadQuestion();
+        } else {
+            finishGame();
+        }
+    }
+
+    function finishGame() {
+        document.getElementById('progress-fill').style.width = '100%';
+        const total = questions.length;
+        const pct = Math.round((score / total) * 100);
+
+        document.getElementById('final-score').textContent = `${score} / ${total}`;
+        document.getElementById('final-percent').textContent = `${pct} %`;
+        document.getElementById('stat-correct').textContent = score;
+        document.getElementById('stat-wrong').textContent = total - score;
+        document.getElementById('stat-best-streak').textContent = bestStreak;
+
+        let rank = '';
+        let desc = '';
+
+        if (pct >= 90) {
+            rank = '👑 Majster percentového trezoru';
+            desc = 'Fantastický výkon! Prelomil si takmer všetky zámky a žiadny bankový chyták ani promile ťa nezaskočili.';
+        } else if (pct >= 70) {
+            rank = '🕵️‍♂️ Finančný detektív';
+            desc = 'Skvelá práca! Máš výborný cit pre percentá a úroky. Pár chytákov sa síce bránilo, ale trezor je tvoj!';
+        } else if (pct >= 45) {
+            rank = '🎯 Lovec chytákov';
+            desc = 'Dobrý pokus! Niektoré úlohy boli poriadne záludné, ale už vieš, na čo si dať nabudúce pozor.';
+        } else {
+            rank = '🧭 Odvážny objaviteľ';
+            desc = 'Nenechaj sa odradiť! Percentá a promile majú svoje tajné pasce. Skús misiu ešte raz a určite sa zlepšíš!';
+        }
+
+        document.getElementById('rank-title').textContent = rank;
+        document.getElementById('rank-desc').textContent = desc;
+
+        showScreen(screenEnd);
+    }
+</script>
+</body>
+</html>
