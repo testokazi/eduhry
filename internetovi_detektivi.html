@@ -61,13 +61,6 @@
     <!-- Canvas pre konfety na víťaznej obrazovke -->
     <canvas id="confetti-canvas"></canvas>
 
-    <!-- Nenápadný navigačný odkaz späť na hlavný portál -->
-    <div class="w-full max-w-3xl mb-3 flex items-center justify-start relative z-10">
-        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-bold backdrop-blur border border-white/25 transition">
-            ← Späť na TESTOKAZI - EDUHRY
-        </a>
-    </div>
-
     <!-- Hlavný kontajner hry -->
     <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border-4 border-indigo-200/80 overflow-hidden relative z-10">
 
@@ -78,14 +71,9 @@
                     <span class="text-lg">🕵️‍♂️</span>
                     <span id="mission-indicator">Misia 1 / 15</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <a href="index.html" class="hidden sm:inline-flex items-center gap-1 bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full text-xs font-bold border border-white/20 transition">
-                        ← Späť na TESTOKAZI - EDUHRY
-                    </a>
-                    <div class="bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-sm font-bold flex items-center gap-1.5 border border-white/25">
-                        <span>⭐</span>
-                        <span id="score-display">0</span><span class="text-indigo-200 text-xs">/ 45</span>
-                    </div>
+                <div class="bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-sm font-bold flex items-center gap-1.5 border border-white/25">
+                    <span>⭐</span>
+                    <span id="score-display">0</span><span class="text-indigo-200 text-xs">/ 45</span>
                 </div>
             </div>
 
@@ -110,6 +98,12 @@
 
             <!-- 1. ÚVODNÁ OBRAZOVKA -->
             <div id="screen-start" class="text-center fade-in py-2">
+                <div class="flex justify-start mb-4">
+                    <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+                        ← Späť na TESTOKAZI - EDUHRY
+                    </a>
+                </div>
+
                 <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-amber-100 to-indigo-100 text-5xl mb-4 shadow-inner border-2 border-indigo-100">
                     🕵️‍♀️
                 </div>
@@ -163,7 +157,7 @@
                     Text úlohy...
                 </div>
 
-                <!-- Zoznam možností -->
+                <!-- Zoznam možností (dynamicky premiešané cez Fisher-Yates) -->
                 <div id="m-options" class="space-y-3"></div>
 
                 <!-- Okamžitá spätná väzba -->
@@ -205,7 +199,7 @@
                     </div>
                 </div>
 
-                <!-- Skóre a XP body pripočítané na portál -->
+                <!-- Skóre a XP odznak -->
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-5">
                     <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 inline-flex items-center gap-4">
                         <span class="text-3xl">⭐</span>
@@ -214,9 +208,9 @@
                             <div class="text-2xl font-extrabold text-slate-800"><span id="final-score">0</span> / 45 hviezdičiek</div>
                         </div>
                     </div>
-                    <div id="xp-earned-badge" class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 inline-flex items-center gap-3 text-emerald-900 font-extrabold text-base sm:text-lg">
-                        <span class="text-2xl">✨</span>
-                        <span id="xp-earned-text">+0 XP pripočítaných na portál!</span>
+                    <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 inline-flex items-center gap-3 text-emerald-900 font-extrabold text-sm sm:text-base shadow-sm">
+                        <span class="text-2xl">⚡</span>
+                        <span id="xp-earned-text">+0 XP pridaných na portál TESTOKAZI - EDUHRY</span>
                     </div>
                 </div>
 
@@ -239,8 +233,23 @@
     </div>
 
     <script>
-        // 15 znakov tajného odkazu: "NECH ŽIJE KÁZIK! ⭐" (KÁZIK s dlhým Á a krátkym I)
+        // 15 znakov tajného odkazu: "NECH ŽIJE KÁZIK! ⭐"
         const cipherLetters = ['N', 'E', 'C', 'H', 'Ž', 'I', 'J', 'E', 'K', 'Á', 'Z', 'I', 'K', '!', '⭐'];
+
+        // Fisher-Yates algoritmus na skutočne náhodné premiešanie poľa
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Odstráni pevné prefixy "A) ", "B) ", "C) " ak existujú
+        function stripOptionPrefix(text) {
+            return String(text || '').replace(/^[A-D]\)\s*/i, '');
+        }
 
         // 15 interaktívnych misií
         const missions = [
@@ -249,9 +258,9 @@
                 title: 'Zákaz dlhých viet! 🔑',
                 description: 'Chceš zistiť, koľko meria najvyšší strom na svete. Čo je <strong>NAJLEPŠIE</strong> napísať do vyhľadávača?',
                 options: [
-                    { text: 'A) Ahoj Google, povedz mi prosím, koľko metrov meria najvyšší strom na svete.', correct: false, hint: 'Vyhľadávač nepotrebuje pozdrav ani dlhú vetu. Skús kratšie kľúčové slová.' },
-                    { text: 'B) najvyšší strom na svete výška', correct: true, msg: 'Výborne! Stačia 3–4 presné kľúčové slová bez zbytočných spojok.' },
-                    { text: 'C) stromy v lese', correct: false, hint: 'To je príliš všeobecné – nevie, že hľadáš výšku najvyššieho stromu.' }
+                    { text: 'Ahoj Google, povedz mi prosím, koľko metrov meria najvyšší strom na svete.', correct: false, hint: 'Vyhľadávač nepotrebuje pozdrav ani dlhú vetu. Skús kratšie kľúčové slová.' },
+                    { text: 'najvyšší strom na svete výška', correct: true, msg: 'Výborne! Stačia 3–4 presné kľúčové slová bez zbytočných spojok.' },
+                    { text: 'stromy v lese', correct: false, hint: 'To je príliš všeobecné – nevie, že hľadáš výšku najvyššieho stromu.' }
                 ]
             },
             {
@@ -259,9 +268,9 @@
                 title: 'Presná fráza v úvodzovkách ❝❞',
                 description: 'Ktoré znamienka dáš okolo slov, ak chceš, aby ich vyhľadávač našiel <strong>PRESNE vedľa seba v tomto poradí</strong>?',
                 options: [
-                    { text: 'A) Zátvorky ( )', correct: false, hint: 'Zátvorky vo vyhľadávači nefungujú na presnú frázu.' },
-                    { text: 'B) Úvodzovky " "', correct: true, msg: 'Presne tak! Úvodzovky " " prikážu vyhľadávaču nájsť presnú zhodu celej frázy.' },
-                    { text: 'C) Výkričníky ! !', correct: false, hint: 'Výkričníky na presné vyhľadávanie neslúžia.' }
+                    { text: 'Zátvorky ( )', correct: false, hint: 'Zátvorky vo vyhľadávači nefungujú na presnú frázu.' },
+                    { text: 'Úvodzovky " "', correct: true, msg: 'Presne tak! Úvodzovky " " prikážu vyhľadávaču nájsť presnú zhodu celej frázy.' },
+                    { text: 'Výkričníky ! !', correct: false, hint: 'Výkričníky na presné vyhľadávanie neslúžia.' }
                 ]
             },
             {
@@ -269,9 +278,9 @@
                 title: 'Pasca zvaná Sponzorované 🚫',
                 description: 'Pri vyhľadávaní sa úplne hore zobrazí výsledok s nápisom <strong>„Sponzorované“</strong>. Čo to znamená?',
                 options: [
-                    { text: 'A) Je to najlepšia školská encyklopédia.', correct: false, hint: 'Nie – encyklopédie bývajú až pod reklamami.' },
-                    { text: 'B) Firma si zaplatila, aby jej reklama bola úplne hore.', correct: true, msg: 'Skvelý postreh! Odkazy označené ako „Sponzorované“ alebo „Reklama“ sú platené reklamy.' },
-                    { text: 'C) Stránka je zablokovaná.', correct: false, hint: 'Stránka funguje, len si za prvé miesto zaplatila.' }
+                    { text: 'Je to najlepšia školská encyklopédia.', correct: false, hint: 'Nie – encyklopédie bývajú až pod reklamami.' },
+                    { text: 'Firma si zaplatila, aby jej reklama bola úplne hore.', correct: true, msg: 'Skvelý postreh! Odkazy označené ako „Sponzorované“ alebo „Reklama“ sú platené reklamy.' },
+                    { text: 'Stránka je zablokovaná.', correct: false, hint: 'Stránka funguje, len si za prvé miesto zaplatila.' }
                 ]
             },
             {
@@ -279,9 +288,9 @@
                 title: 'Ako vyradiť neželané slovo? ➖',
                 description: 'Hľadáš na referát zviera <strong>jaguár</strong>, ale stále ti ukazuje <strong>autá</strong> značky Jaguar. Čo napíšeš do vyhľadávača?',
                 options: [
-                    { text: 'A) jaguár +auto', correct: false, hint: 'Znamienko plus by tam autá práve pridalo.' },
-                    { text: 'B) jaguár -auto', correct: true, msg: 'Paráda! Znamienko mínus (-) pred slovom vyradí z výsledkov stránky so slovom „auto“.' },
-                    { text: 'C) jaguár *auto', correct: false, hint: 'Hviezdička neslúži na vyradenie slova.' }
+                    { text: 'jaguár +auto', correct: false, hint: 'Znamienko plus by tam autá práve pridalo.' },
+                    { text: 'jaguár -auto', correct: true, msg: 'Paráda! Znamienko mínus (-) pred slovom vyradí z výsledkov stránky so slovom „auto“.' },
+                    { text: 'jaguár *auto', correct: false, hint: 'Hviezdička neslúži na vyradenie slova.' }
                 ]
             },
             {
@@ -289,9 +298,9 @@
                 title: 'Detektor klamstiev 🔎',
                 description: 'Na prvej stránke si našiel šokujúcu správu, že <strong>„psy vedia lietať“</strong>. Ako postupuje správny detektív?',
                 options: [
-                    { text: 'A) Hneď ju pošle všetkým kamarátom.', correct: false, hint: 'Nikdy neposielaj neoverené správy ďalej!' },
-                    { text: 'B) Overí si ju aspoň na dvoch ďalších dôveryhodných stránkach.', correct: true, msg: 'Výborne! Vždy si neobyčajné tvrdenia over z viacerých spoľahlivých zdrojov.' },
-                    { text: 'C) Uverí jej, lebo má pekný obrázok.', correct: false, hint: 'Pekný obrázok sa dá ľahko upraviť alebo vytvoriť umelou inteligenciou.' }
+                    { text: 'Hneď ju pošle všetkým kamarátom.', correct: false, hint: 'Nikdy neposielaj neoverené správy ďalej!' },
+                    { text: 'Overí si ju aspoň na dvoch ďalších dôveryhodných stránkach.', correct: true, msg: 'Výborne! Vždy si neobyčajné tvrdenia over z viacerých spoľahlivých zdrojov.' },
+                    { text: 'Uverí jej, lebo má pekný obrázok.', correct: false, hint: 'Pekný obrázok sa dá ľahko upraviť alebo vytvoriť umelou inteligenciou.' }
                 ]
             },
             {
@@ -299,9 +308,9 @@
                 title: 'Kde nájsť iba fotku? 🖼️',
                 description: 'Chceš nájsť peknú fotku <strong>orla skalného</strong> do prezentácie, nie dlhý článok. Na ktorú záložku v Googli klikneš?',
                 options: [
-                    { text: 'A) Mapy', correct: false, hint: 'V Mapách nájdeš ulice a mestá, nie fotku orla.' },
-                    { text: 'B) Obrázky', correct: true, msg: 'Správne! Záložka „Obrázky“ ti okamžite zobrazí iba fotografie a ilustrácie.' },
-                    { text: 'C) Nákupy', correct: false, hint: 'V Nákupoch sa zobrazujú produkty z e-shopov.' }
+                    { text: 'Mapy', correct: false, hint: 'V Mapách nájdeš ulice a mestá, nie fotku orla.' },
+                    { text: 'Obrázky', correct: true, msg: 'Správne! Záložka „Obrázky“ ti okamžite zobrazí iba fotografie a ilustrácie.' },
+                    { text: 'Nákupy', correct: false, hint: 'V Nákupoch sa zobrazujú produkty z e-shopov.' }
                 ]
             },
             {
@@ -309,9 +318,9 @@
                 title: 'Slovenská adresa webu 🇸🇰',
                 description: 'Ktorá z týchto webových stránok má <strong>slovenskú koncovku</strong> (doménu)?',
                 options: [
-                    { text: 'A) www.priroda.com', correct: false, hint: 'Koncovka .com je medzinárodná (commercial).' },
-                    { text: 'B) www.priroda.sk', correct: true, msg: 'Presne tak! Koncovka .sk patrí Slovensku (.de je Nemecko).' },
-                    { text: 'C) www.priroda.de', correct: false, hint: 'Koncovka .de patrí Nemecku.' }
+                    { text: 'www.priroda.com', correct: false, hint: 'Koncovka .com je medzinárodná (commercial).' },
+                    { text: 'www.priroda.sk', correct: true, msg: 'Presne tak! Koncovka .sk patrí Slovensku (.de je Nemecko).' },
+                    { text: 'www.priroda.de', correct: false, hint: 'Koncovka .de patrí Nemecku.' }
                 ]
             },
             {
@@ -319,9 +328,9 @@
                 title: 'Rýchly recept 🥞',
                 description: 'Chceš si nájsť recept na <strong>palacinky bez mlieka</strong>. Ktoré vyhľadávanie je najpresnejšie?',
                 options: [
-                    { text: 'A) chcel by som si dnes upiecť sladké jedlo', correct: false, hint: 'Je to príliš všeobecné a chýbajú tam kľúčové slová.' },
-                    { text: 'B) recept palacinky bez mlieka', correct: true, msg: 'Super! Presné kľúčové slová bez zbytočných omáčok nájdu najlepší výsledok.' },
-                    { text: 'C) mlieko v obchode', correct: false, hint: 'Takto by si našiel iba ceny mlieka v potravinách.' }
+                    { text: 'chcel by som si dnes upiecť sladké jedlo', correct: false, hint: 'Je to príliš všeobecné a chýbajú tam kľúčové slová.' },
+                    { text: 'recept palacinky bez mlieka', correct: true, msg: 'Super! Presné kľúčové slová bez zbytočných omáčok nájdu najlepší výsledok.' },
+                    { text: 'mlieko v obchode', correct: false, hint: 'Takto by si našiel iba ceny mlieka v potravinách.' }
                 ]
             },
             {
@@ -329,9 +338,9 @@
                 title: 'Pozor na podvodné okná! ⚠️',
                 description: 'Počas hľadania referátu ti vyskočí blikajúce okno: <strong>„VYHRAL SI NOVÝ iPHONE! Klikni sem!“</strong> Čo urobíš?',
                 options: [
-                    { text: 'A) Rýchlo kliknem a zadám svoju adresu.', correct: false, hint: 'Pozor! Je to klasický internetový podvod – zadarmo ti nikto mobil nedá.' },
-                    { text: 'B) Okno zatvorím krížikom (X), je to pravdepodobne podvod.', correct: true, msg: 'Výborne! Vyskakovacie výherné okná vždy zatvor a nič do nich nezadávaj.' },
-                    { text: 'C) Stiahnem si odtiaľ ponúkaný program.', correct: false, hint: 'Takýto program môže obsahovať vírus.' }
+                    { text: 'Rýchlo kliknem a zadám svoju adresu.', correct: false, hint: 'Pozor! Je to klasický internetový podvod – zadarmo ti nikto mobil nedá.' },
+                    { text: 'Okno zatvorím krížikom (X), je to pravdepodobne podvod.', correct: true, msg: 'Výborne! Vyskakovacie výherné okná vždy zatvor a nič do nich nezadávaj.' },
+                    { text: 'Stiahnem si odtiaľ ponúkaný program.', correct: false, hint: 'Takýto program môže obsahovať vírus.' }
                 ]
             },
             {
@@ -339,9 +348,9 @@
                 title: 'Dá sa Wikipédii vždy veriť? 📚',
                 description: 'Prečo by si si mal do školského projektu dávať pozor a overovať fakty aj inde než len na Wikipédii?',
                 options: [
-                    { text: 'A) Lebo ju môže upravovať skoro ktokoľvek a občas tam môže byť chyba.', correct: true, msg: 'Máš pravdu! Wikipédia je skvelý štart, ale fakty si vždy over aj z iného zdroja.' },
-                    { text: 'B) Lebo Wikipédia je len v angličtine.', correct: false, hint: 'Wikipédia má aj veľkú slovenskú verziu.' },
-                    { text: 'C) Lebo používanie Wikipédie je zakázané.', correct: false, hint: 'Nie je zakázaná, len ju treba používať rozumne.' }
+                    { text: 'Lebo ju môže upravovať skoro ktokoľvek a občas tam môže byť chyba.', correct: true, msg: 'Máš pravdu! Wikipédia je skvelý štart, ale fakty si vždy over aj z iného zdroja.' },
+                    { text: 'Lebo Wikipédia je len v angličtine.', correct: false, hint: 'Wikipédia má aj veľkú slovenskú verziu.' },
+                    { text: 'Lebo používanie Wikipédie je zakázané.', correct: false, hint: 'Nie je zakázaná, len ju treba používať rozumne.' }
                 ]
             },
             {
@@ -349,9 +358,9 @@
                 title: 'Preklep vo vyhľadávači ⌨️',
                 description: 'Pri rýchlom písaní si urobil malú chybu (napr. napísal si <strong>„hrrad“</strong> namiesto „hrad“). Čo sa stane?',
                 options: [
-                    { text: 'A) Počítač sa vypne.', correct: false, hint: 'Počítač sa kvôli preklepu určite nevypne.' },
-                    { text: 'B) Vyhľadávač ti často sám navrhne správny tvar („hrad“).', correct: true, msg: 'Presne! Moderné vyhľadávače dokážu opraviť preklepy a spýtať sa „Mali ste na mysli...?“.' },
-                    { text: 'C) Google ťa zablokuje.', correct: false, hint: 'Vyhľadávač ťa kvôli chybe v slove nezablokuje.' }
+                    { text: 'Počítač sa vypne.', correct: false, hint: 'Počítač sa kvôli preklepu určite nevypne.' },
+                    { text: 'Vyhľadávač ti často sám navrhne správny tvar („hrad“).', correct: true, msg: 'Presne! Moderné vyhľadávače dokážu opraviť preklepy a spýtať sa „Mali ste na mysli...?“.' },
+                    { text: 'Google ťa zablokuje.', correct: false, hint: 'Vyhľadávač ťa kvôli chybe v slove nezablokuje.' }
                 ]
             },
             {
@@ -359,9 +368,9 @@
                 title: 'Hľadanie PDF dokumentu 📄',
                 description: 'Chceš nájsť pracovný list na stiahnutie vo formáte <strong>PDF</strong>. Ktorý príkaz dopíšeš za kľúčové slovo?',
                 options: [
-                    { text: 'A) filetype:pdf', correct: true, msg: 'Výborne! Príkaz filetype:pdf vyhľadá priamo dokumenty vo formáte PDF.' },
-                    { text: 'B) color:red', correct: false, hint: 'Takýto príkaz na PDF súbory neexistuje.' },
-                    { text: 'C) music:on', correct: false, hint: 'To nie je príkaz pre typ súboru.' }
+                    { text: 'filetype:pdf', correct: true, msg: 'Výborne! Príkaz filetype:pdf vyhľadá priamo dokumenty vo formáte PDF.' },
+                    { text: 'color:red', correct: false, hint: 'Takýto príkaz na PDF súbory neexistuje.' },
+                    { text: 'music:on', correct: false, hint: 'To nie je príkaz pre typ súboru.' }
                 ]
             },
             {
@@ -369,9 +378,9 @@
                 title: 'Ktoré heslo je najsilnejšie? 🔐',
                 description: 'Vytváraš si účet na vzdelávacom webe. Ktoré z týchto hesiel je pre hekera najťažšie uhádnuť?',
                 options: [
-                    { text: 'A) 123456', correct: false, hint: 'Toto je najbežnejšie a najslabšie heslo na svete.' },
-                    { text: 'B) M0jPes!R3x9', correct: true, msg: 'Super! Silné heslo kombinuje veľké a malé písmená, čísla a špeciálne znaky.' },
-                    { text: 'C) ferko', correct: false, hint: 'Krátke krstné meno sa dá uhádnuť za pár sekúnd.' }
+                    { text: '123456', correct: false, hint: 'Toto je najbežnejšie a najslabšie heslo na svete.' },
+                    { text: 'M0jPes!R3x9', correct: true, msg: 'Super! Silné heslo kombinuje veľké a malé písmená, čísla a špeciálne znaky.' },
+                    { text: 'ferko', correct: false, hint: 'Krátke krstné meno sa dá uhádnuť za pár sekúnd.' }
                 ]
             },
             {
@@ -379,9 +388,9 @@
                 title: 'Zámok pred adresou webu 🔒',
                 description: 'Čo zvyčajne znamená malá ikona <strong>zámku</strong> (alebo <strong>https://</strong>) pred adresou webovej stránky?',
                 options: [
-                    { text: 'A) Že spojenie medzi tvojím počítačom a stránkou je šifrované (bezpečnejšie).', correct: true, msg: 'Správne! HTTPS a zámok pomáhajú chrániť tvoje údaje pri prenose cez internet.' },
-                    { text: 'B) Že je stránka zamknutá a nedá sa otvoriť.', correct: false, hint: 'Nie – stránku môžeš normálne prezerať.' },
-                    { text: 'C) Že sú na stránke len počítačové hry.', correct: false, hint: 'Zámok nesúvisí s tým, či sú na stránke hry.' }
+                    { text: 'Že spojenie medzi tvojím počítačom a stránkou je šifrované (bezpečnejšie).', correct: true, msg: 'Správne! HTTPS a zámok pomáhajú chrániť tvoje údaje pri prenose cez internet.' },
+                    { text: 'Že je stránka zamknutá a nedá sa otvoriť.', correct: false, hint: 'Nie – stránku môžeš normálne prezerať.' },
+                    { text: 'Že sú na stránke len počítačové hry.', correct: false, hint: 'Zámok nesúvisí s tým, či sú na stránke hry.' }
                 ]
             },
             {
@@ -389,9 +398,9 @@
                 title: 'Autorské práva a zdroje ©️',
                 description: 'Stiahol si pekný obrázok z internetu a dal ho do svojej prezentácie. <strong>Kto je jeho skutočným autorom?</strong>',
                 options: [
-                    { text: 'A) Ja, lebo som si ho stiahol.', correct: false, hint: 'Stiahnutím sa nestávaš autorom obrázka.' },
-                    { text: 'B) Pôvodný tvorca (autor) obrázka – mal by som uviesť zdroj.', correct: true, msg: 'Bravó! Rešpektujeme autorské práva a pri prevzatých obrázkoch vždy uvádzame zdroj.' },
-                    { text: 'C) Google.', correct: false, hint: 'Google je len vyhľadávač, obrázky nevytvára.' }
+                    { text: 'Ja, lebo som si ho stiahol.', correct: false, hint: 'Stiahnutím sa nestávaš autorom obrázka.' },
+                    { text: 'Pôvodný tvorca (autor) obrázka – mal by som uviesť zdroj.', correct: true, msg: 'Bravó! Rešpektujeme autorské práva a pri prevzatých obrázkoch vždy uvádzame zdroj.' },
+                    { text: 'Google.', correct: false, hint: 'Google je len vyhľadávač, obrázky nevytvára.' }
                 ]
             }
         ];
@@ -468,11 +477,16 @@
             const optionsEl = document.getElementById('m-options');
             optionsEl.innerHTML = '';
 
-            m.options.forEach(opt => {
+            // Premiešanie odpovedí pomocou Fisher-Yates a dynamické priradenie A), B), C)
+            const letters = ['A', 'B', 'C', 'D'];
+            const shuffledOptions = shuffleArray(m.options);
+
+            shuffledOptions.forEach((opt, optIdx) => {
                 const btn = document.createElement('button');
                 btn.onclick = () => checkAnswer(btn, opt);
                 btn.className = 'w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/70 transition font-bold text-slate-800 text-sm sm:text-base cursor-pointer';
-                btn.textContent = opt.text;
+                const cleanText = stripOptionPrefix(opt.text);
+                btn.textContent = `${letters[optIdx]}) ${cleanText}`;
                 optionsEl.appendChild(btn);
             });
 
@@ -550,12 +564,12 @@
         }
 
         function showVictory() {
-            // Pripočíta XP body (počet získaných hviezdičiek) do spoločnej pamäte portálu TESTOKAZI - EDUHRY
+            // Automaticky pripočíta získané hviezdičky ako XP do spoločnej pamäte portálu
             try {
                 const key = 'testokazi_eduhry_xp';
-                const currentXP = parseInt(localStorage.getItem(key) || '0', 10);
+                const currentXP = parseInt(localStorage.getItem(key) || '0', 10) || 0;
                 localStorage.setItem(key, String(currentXP + score));
-            } catch (err) {
+            } catch (e) {
                 // Ak je localStorage zablokované, hra pokračuje bez chyby
             }
 
@@ -563,7 +577,7 @@
             document.getElementById('screen-mission').classList.add('hidden');
             document.getElementById('screen-victory').classList.remove('hidden');
             document.getElementById('final-score').textContent = score;
-            document.getElementById('xp-earned-text').textContent = `+${score} XP pripočítaných na portál!`;
+            document.getElementById('xp-earned-text').textContent = `+${score} XP pridaných na portál TESTOKAZI - EDUHRY`;
 
             const rankEl = document.getElementById('victory-rank');
             if (score >= 40) {
@@ -577,7 +591,7 @@
             startConfetti();
         }
 
-        // Jednoduchá animácia konfiet
+        // Animácia konfiet
         let confettiAnimId = null;
         let confettiParticles = [];
 

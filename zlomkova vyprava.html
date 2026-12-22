@@ -1,885 +1,299 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zlomková výprava | TESTOKAZI - EDUHRY</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --ink: #162c45;
-      --muted: #60748a;
-      --blue: #2768df;
-      --mint: #19a987;
-      --gold: #ffca66;
-      --paper: #ffffff;
-      --line: #e1eaf2;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #f2f7fb;
-      color: var(--ink);
-      min-height: 100vh;
-      padding: 18px 14px 42px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .wrap {
-      width: 100%;
-      max-width: 880px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .btn-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: var(--paper);
-      color: var(--ink);
-      border: 1.5px solid var(--line);
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13px;
-      box-shadow: 0 2px 8px rgba(22, 44, 69, 0.05);
-      transition: all 0.15s ease;
-    }
-
-    .btn-back:hover {
-      border-color: var(--blue);
-      color: var(--blue);
-      transform: translateY(-1px);
-    }
-
-    .hud-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .card {
-      background: var(--paper);
-      border: 1.5px solid var(--line);
-      border-radius: 24px;
-      padding: 26px;
-      box-shadow: 0 10px 28px rgba(22, 44, 69, 0.06);
-    }
-
-    .hero {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-      padding-bottom: 20px;
-      border-bottom: 1.5px solid var(--line);
-    }
-
-    .avatar-wrap {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      border-radius: 50%;
-      overflow: hidden;
-      border: 3px solid var(--blue);
-      background: #e8f0fc;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .avatar-wrap img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .hero-text {
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #e8f0fc;
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-
-    h1 {
-      margin: 0 0 6px;
-      font-size: clamp(26px, 4vw, 34px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    .lead {
-      margin: 0;
-      font-size: 15px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .levels-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .level-card {
-      text-align: left;
-      background: #f8fbfe;
-      border: 1.5px solid var(--line);
-      border-radius: 18px;
-      padding: 15px;
-      cursor: pointer;
-      font-family: inherit;
-      color: var(--ink);
-      transition: all 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .level-card:hover {
-      border-color: var(--blue);
-      background: #eff5fd;
-      transform: translateY(-2px);
-    }
-
-    .lvl-num {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--blue);
-    }
-
-    .lvl-name {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .lvl-desc {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      margin-top: 12px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 12px 22px;
-      border-radius: 14px;
-      border: none;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-
-    .btn-blue {
-      background: var(--blue);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(39, 104, 223, 0.25);
-    }
-    .btn-blue:hover { background: #1e57c4; transform: translateY(-1px); }
-
-    .btn-mint {
-      background: var(--mint);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(25, 169, 135, 0.25);
-    }
-    .btn-mint:hover { background: #148f72; transform: translateY(-1px); }
-
-    .btn-ghost {
-      background: #fff;
-      color: var(--ink);
-      border: 1.5px solid var(--line);
-    }
-    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
-
-    /* Herná obrazovka */
-    .prog-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .prog-track {
-      width: 100%;
-      height: 10px;
-      background: #e5eef6;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-
-    .prog-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--blue), var(--mint));
-      transition: width 0.3s ease;
-    }
-
-    .q-title {
-      margin: 0 0 12px;
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.35;
-    }
-
-    .visual {
-      background: #f6fafe;
-      border: 1.5px dashed #c8d9ea;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 124px;
-    }
-
-    .opts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-
-    .opt-btn {
-      padding: 13px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--blue);
-      background: #f0f6fe;
-    }
-
-    .opt-btn.ok {
-      background: #e6f7f2;
-      border-color: var(--mint);
-      color: #0e6f58;
-    }
-
-    .opt-btn.no {
-      background: #fef0f0;
-      border-color: #d94848;
-      color: #a92323;
-    }
-
-    .inp-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .ans-inp {
-      width: 200px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--line);
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      text-align: center;
-      color: var(--ink);
-      outline: none;
-    }
-
-    .ans-inp:focus { border-color: var(--blue); }
-
-    .hint-box {
-      margin-top: 12px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: #fff8e6;
-      border: 1.5px solid var(--gold);
-      color: #7a5200;
-      font-size: 13px;
-      font-weight: 600;
-      display: none;
-    }
-
-    .hint-box.show { display: block; }
-
-    .fb {
-      margin-top: 14px;
-      padding: 13px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      display: none;
-    }
-
-    .fb.show { display: block; }
-    .fb.good { background: #e6f7f2; color: #0e6f58; border: 1.5px solid #9ad9c8; }
-    .fb.bad { background: #fef0f0; color: #a92323; border: 1.5px solid #f0b6b6; }
-
-    .game-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1.5px solid var(--line);
-    }
-
-    /* Výsledková obrazovka */
-    .result {
-      text-align: center;
-    }
-
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin: 18px 0;
-    }
-
-    .stat {
-      background: #f6fafe;
-      border: 1.5px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 22px;
-      min-width: 140px;
-    }
-
-    .stat-k {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .stat-v {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--ink);
-      margin-top: 2px;
-    }
-
-    .xp-badge {
-      background: linear-gradient(135deg, #e6f7f2, #eef5fd);
-      border: 2px solid var(--mint);
-      border-radius: 18px;
-      padding: 14px 20px;
-      margin: 14px auto 20px;
-      max-width: 480px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .hidden { display: none !important; }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zlomková výprava</title>
+<style>
+:root{--ink:#162c45;--muted:#60748a;--blue:#2768df;--mint:#19a987;--gold:#ffca66;--paper:#fff;--line:#e1eaf2}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f7fb;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffbc49;outline-offset:3px}
+.shell{max-width:1080px;margin:auto;padding:28px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:12px}
+.brand{font-size:1.15rem;font-weight:850;letter-spacing:-.04em;display:flex;align-items:center}
+.brand span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--blue);color:white;margin-right:8px}
+.pill{border:1px solid #dce8f1;background:white;border-radius:99px;padding:7px 13px;color:var(--muted);font-size:.8rem;font-weight:700;text-decoration:none;display:inline-block}
+.pill:hover{border-color:#9bbbf4;color:var(--blue)}
+.hero{background:#e2f1f0;border:1px solid #d1e8e6;border-radius:30px;padding:44px;display:grid;grid-template-columns:1.5fr .8fr;gap:26px;align-items:center;overflow:hidden}
+.eyebrow{font-size:.74rem;letter-spacing:.15em;font-weight:850;color:#168870;text-transform:uppercase}
+h1{font-size:clamp(2.5rem,5vw,4.7rem);line-height:1.02;letter-spacing:-.065em;margin:12px 0 18px}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{color:#4b6677;max-width:550px;font-size:1.06rem}
+.primary,.secondary,.ghost{border:0;border-radius:13px;font-weight:750;padding:13px 20px;text-decoration:none;display:inline-block}
+.primary{background:var(--blue);color:#fff;box-shadow:0 6px 15px #2768df30}
+.primary:hover{background:#1857c9}
+.secondary{background:#e9f0ff;color:#215ac0}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.hero-art{position:relative;text-align:center}
+.portrait{width:190px;height:190px;border-radius:50%;border:7px solid #fff;box-shadow:0 16px 35px #315e6530;overflow:hidden;position:relative;margin:auto;background:#ffe5ad}
+.portrait svg,.portrait img{width:100%;height:100%;object-fit:cover}
+.portrait img{position:absolute;inset:0}
+.note{display:inline-block;background:white;border-radius:14px;padding:9px 15px;font-weight:750;margin-top:16px;box-shadow:0 8px 20px #315e6514}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:36px 0 16px}
+.section-head h2{margin:2px 0;font-size:1.5rem;letter-spacing:-.04em}
+.section-head p{margin:0;color:var(--muted);font-size:.9rem}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.level{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 14px;text-align:left;min-height:145px;transition:.15s;color:var(--ink)}
+.level:hover{transform:translateY(-3px);border-color:#9bbbf4}
+.level .icon{font-size:1.7rem}
+.level b{display:block;font-size:.95rem;line-height:1.25;margin:10px 0 4px}
+.level small{color:var(--muted)}
+.game-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.back{background:none;border:0;color:var(--muted);padding:4px 0;font-weight:700}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.progress-meta{display:flex;justify-content:space-between;margin:25px 0 8px;font-size:.86rem;font-weight:750}
+.track{height:9px;background:#dfe9ef;border-radius:99px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#23bd9b,#2768df);transition:width .3s}
+.game-grid{display:grid;grid-template-columns:1fr 240px;gap:20px;margin-top:25px;align-items:start}
+.card,.side,.result{background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 12px 30px #24445a08}
+.tag{display:inline-block;color:#168870;background:#e5f7f1;border-radius:99px;padding:6px 11px;font-size:.75rem;font-weight:800}
+.card h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.35;letter-spacing:-.035em;margin:16px 0}
+.context{color:#60748a;margin:0 0 12px}
+.visual{background:#f5f9fb;border-radius:16px;margin:15px 0;padding:16px;text-align:center}
+.visual svg{max-width:100%;height:auto}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+.choice{background:#f8fafc;border:1.5px solid #e1eaf2;border-radius:14px;padding:14px;text-align:left;color:var(--ink);min-height:60px}
+.choice:hover{border-color:#8eb1ef}
+.choice.selected{border-color:var(--blue);background:#eff5ff}
+.choice:disabled{cursor:default}
+.input{width:100%;border:1.5px solid #dce6ee;border-radius:12px;padding:14px;margin:8px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.feedback{border-radius:16px;padding:16px 18px;margin-top:18px}
+.feedback.bad{background:#fff4e8;color:#704d22}
+.feedback.good{background:#e6f8ef;color:#195a42}
+.feedback p{margin:6px 0}
+.hint{background:#f0f5ff;color:#345a95;border-radius:14px;padding:14px;margin-top:15px}
+.side h3{margin:0 0 8px}
+.side p{font-size:.88rem;color:var(--muted)}
+.side .big{font-size:2rem}
+.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05;margin:0 .12em;font-size:.9em;min-width:1.3em}
+.frac .num{border-bottom:1.5px solid currentColor;padding:0 .15em .12em}
+.frac .den{padding:.12em .15em 0}
+.result{text-align:center}
+.result h1{font-size:3rem}
+.xp-pill{display:inline-block;background:#e6f8ef;color:#195a42;border:1.5px solid #19a987;border-radius:99px;padding:8px 18px;font-weight:800;margin:12px 0}
+.score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:25px 0;text-align:left}
+.score-box{background:#f5f9fb;border-radius:15px;padding:15px;font-size:.85rem}
+.score-box b{display:block;font-size:1.2rem;margin:8px 0}
+.subtle{font-size:.85rem;color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:800px){.levels{grid-template-columns:repeat(2,1fr)}.game-grid{grid-template-columns:1fr}.side{display:none}.score-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.shell{padding:18px 14px 40px}.top{margin-bottom:20px}.hero{padding:27px 22px;grid-template-columns:1fr}.hero-art{grid-row:1}.portrait{width:130px;height:130px}.note{font-size:.8rem;margin-top:8px}.choices{grid-template-columns:1fr}.card,.result{padding:21px}.level{min-height:120px}.stats .pill{font-size:.72rem;padding:6px 9px}}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <!-- Horná lišta -->
-    <div class="top-bar">
-      <a href="index.html" class="btn-back">← Späť na TESTOKAZI - EDUHRY</a>
-      <div class="hud-pill">
-        <span>Správne: <span id="hudCorrect">0</span></span>
-        <span>•</span>
-        <span id="hudMode">5 úrovní / 40 úloh</span>
+<main class="shell">
+  <header class="top">
+    <div class="brand"><span>½</span>Zlomková výprava</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="index.html" class="pill">← Späť na TESTOKAZI - EDUHRY</a>
+      <div class="pill">Matematika je dobrodružstvo ✨</div>
+    </div>
+  </header>
+  <section id="home">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Malé kúsky, veľké objavy</div>
+        <h1>Zlomky? <em>To dáš!</em></h1>
+        <p class="lead">Ahoj! Zlomky nie sú žiadne strašidlo. Sú to kúsky pizze, historické záhady aj tajné prísady do koláča. Poď ich s nami objaviť!</p>
+        <button class="primary" id="start">Začať hru →</button>
+        <p class="subtle">5 úrovní · 40 úloh · vlastné tempo</p>
+      </div>
+      <div class="hero-art">
+        <div class="portrait">
+          <svg viewBox="0 0 180 180" role="img" aria-label="Ilustrácia učiteľa">
+            <rect width="180" height="180" fill="#ffdda1"/>
+            <circle cx="90" cy="72" r="39" fill="#f2b989"/>
+            <path d="M50 72c-2-34 15-48 40-48 29 0 44 20 40 48-6-4-10-13-12-22-20 11-43 12-61 7z" fill="#233c50"/>
+            <circle cx="76" cy="73" r="3" fill="#233c50"/>
+            <circle cx="104" cy="73" r="3" fill="#233c50"/>
+            <path d="M79 91q11 10 22 0" fill="none" stroke="#9b534e" stroke-width="3" stroke-linecap="round"/>
+            <path d="M24 180c4-42 28-63 66-63s62 21 66 63" fill="#4374cd"/>
+            <path d="M74 119l16 20 16-20" fill="#fff"/>
+          </svg>
+          <img src="avatar.jpeg" alt="Učiteľ matematiky" onerror="this.hidden=true">
+        </div>
+        <div class="note">„Poďme na to spolu!“ 👋</div>
       </div>
     </div>
-
-    <!-- 1. ÚVODNÁ OBRAZOVKA -->
-    <section id="viewStart" class="card">
-      <div class="hero">
-        <div class="avatar-wrap" aria-label="Portrét učiteľa">
-          <!-- SVG fallback portrét učiteľa -->
-          <svg width="86" height="86" viewBox="0 0 100 100">
-            <circle cx="50" cy="40" r="20" fill="#f5c6a0"/>
-            <path d="M30 36c3-16 37-16 40 0-6-6-13-8-20-8s-14 2-20 8z" fill="#162c45"/>
-            <circle cx="42" cy="40" r="2.8" fill="#162c45"/>
-            <circle cx="58" cy="40" r="2.8" fill="#162c45"/>
-            <path d="M43 49c4 3.5 10 3.5 14 0" fill="none" stroke="#162c45" stroke-width="2.5" stroke-linecap="round"/>
-            <path d="M24 88c5-20 16-26 26-26s21 6 26 26" fill="#2768df"/>
-            <path d="M44 62l6 10 6-10" fill="#ffca66"/>
-          </svg>
-          <img src="avatar.jpeg" alt="Avatar učiteľa" onerror="this.hidden=true" />
-        </div>
-        <div class="hero-text">
-          <span class="badge">Zlomková výprava • 5 úrovní • 40 úloh</span>
-          <h1>Zlomky? To dáš!</h1>
-          <p class="lead">
-            Vyber si jednu z piatich úrovní (každá má 8 úloh) alebo prejdi celú výpravu všetkých 40 úloh.
-            Za každú správnu odpoveď získaš <strong>+10 XP</strong>, ktoré sa po skončení pripočítajú na portál <strong>TESTOKAZI - EDUHRY</strong>!
-          </p>
-        </div>
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Vyber si cestu</div>
+        <h2>Kam sa vydáme?</h2>
+        <p>Začni od začiatku alebo si precvič konkrétnu úroveň.</p>
       </div>
-
-      <div class="levels-grid" id="levelsGrid"></div>
-
-      <div class="actions">
-        <button type="button" class="btn btn-blue" id="btnAll">Spustiť celú výpravu (40 úloh) 🚀</button>
-        <a href="index.html" class="btn btn-ghost">← Späť na TESTOKAZI - EDUHRY</a>
-      </div>
-    </section>
-
-    <!-- 2. HERNÁ OBRAZOVKA -->
-    <section id="viewGame" class="card hidden">
-      <div class="prog-meta">
-        <span id="gLevel">Úroveň 1</span>
-        <span id="gCount">Úloha 1 / 8</span>
-      </div>
-      <div class="prog-track"><div class="prog-fill" id="gBar"></div></div>
-
-      <h2 class="q-title" id="gTitle">Otázka</h2>
-      <div class="visual" id="gVisual"></div>
-      <div id="gAnswer"></div>
-      <div class="hint-box" id="gHint"></div>
-      <div class="fb" id="gFb"></div>
-
-      <div class="game-footer">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost" id="btnMenu">← Úrovne</button>
-          <button type="button" class="btn btn-ghost" id="btnHint">💡 Nápoveda</button>
-        </div>
-        <button type="button" class="btn btn-mint hidden" id="btnNext">Ďalšia úloha ➜</button>
-      </div>
-    </section>
-
-    <!-- 3. VÝSLEDKOVÁ OBRAZOVKA -->
-    <section id="viewResult" class="card result hidden">
-      <div style="font-size:52px; margin-bottom:6px;">🎉</div>
-      <h1 id="rTitle">Výprava dokončená!</h1>
-      <p class="lead" id="rSub">Skvelá práca, zvládol si všetky zadané úlohy.</p>
-
+    </div>
+    <div class="levels" id="levels"></div>
+  </section>
+  <section id="game" hidden>
+    <div class="game-head">
+      <button class="back" id="homeBtn">← Späť na výber</button>
       <div class="stats">
-        <div class="stat">
-          <div class="stat-k">Správne odpovede</div>
-          <div class="stat-v" id="rCorrect">0 / 0</div>
+        <span class="pill" id="score"></span>
+        <span class="pill" id="first"></span>
+      </div>
+    </div>
+    <div class="progress-meta">
+      <span id="progressText"></span>
+      <span id="progressPct"></span>
+    </div>
+    <div class="track" role="progressbar" aria-label="Postup hrou" aria-valuemin="0" aria-valuemax="100" id="progress">
+      <div class="fill" id="fill"></div>
+    </div>
+    <div class="game-grid">
+      <article class="card">
+        <span class="tag" id="levelTag"></span>
+        <h2 id="question"></h2>
+        <p class="context" id="context"></p>
+        <div id="visual" class="visual" hidden></div>
+        <div id="answerArea"></div>
+        <div id="hint" class="hint" hidden></div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        <div class="actions">
+          <button class="ghost" id="hintBtn">💡 Malá nápoveda</button>
+          <button class="primary" id="checkBtn">Skontrolovať odpoveď →</button>
+          <button class="primary" id="nextBtn" hidden>Ďalšia úloha →</button>
         </div>
-        <div class="stat">
-          <div class="stat-k">Získané XP</div>
-          <div class="stat-v" id="rXP">+0 XP</div>
-        </div>
-      </div>
+      </article>
+      <aside class="side">
+        <div class="big">🧭</div>
+        <h3>Objavuj bez stresu</h3>
+        <p>Chyba je súčasť učenia. Prečítaj si vysvetlenie a pokojne to skús znova.</p>
+        <p><strong>Tip:</strong> Nápoveda ti pomôže nájsť cestu bez prezradenia výsledku.</p>
+      </aside>
+    </div>
+  </section>
+  <section id="results" hidden></section>
+</main>
+<script>
+'use strict';
 
-      <div class="xp-badge">
-        <span>✨</span>
-        <span id="rXpMsg">+0 XP sa pripočítalo do hlavného portálu TESTOKAZI - EDUHRY!</span>
-      </div>
+// Fisher-Yates shuffle pre náhodné premiešanie odpovedí
+function shuffleArray(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
-      <div class="actions">
-        <button type="button" class="btn btn-blue" id="btnRetry">🔄 Hrať znova</button>
-        <a href="index.html" class="btn btn-mint">← Späť na TESTOKAZI - EDUHRY</a>
-      </div>
-    </section>
-  </div>
+// Pripočítanie XP bodov do hlavného portálu TESTOKAZI - EDUHRY
+function addPortalXP(points) {
+  const key = 'testokazi_eduhry_xp';
+  const current = parseInt(localStorage.getItem(key) || '0', 10);
+  localStorage.setItem(key, String(current + points));
+}
 
-  <script>
-    (function () {
-      'use strict';
-
-      /* -------------------------------------------------------------
-       * 1. POMOCNÉ FUNKCIE (krátenie a parsovanie zlomkov)
-       * ------------------------------------------------------------- */
-      function gcd(a, b) {
-        a = Math.abs(a); b = Math.abs(b);
-        while (b) { const t = b; b = a % b; a = t; }
-        return a || 1;
-      }
-
-      function parse(raw) {
-        const s = String(raw || '').trim().replace(/,/g, '.').replace(/\s+/g, ' ');
-        if (!s) return null;
-
-        const mix = s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
-        if (mix) {
-          const w = parseInt(mix[1], 10), n = parseInt(mix[2], 10), d = parseInt(mix[3], 10);
-          if (!d) return null;
-          const sign = w < 0 ? -1 : 1;
-          const imp = sign * (Math.abs(w) * d + n);
-          const g = gcd(imp, d);
-          return { val: imp / d, n: imp / g, d: d / g };
-        }
-
-        const fr = s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
-        if (fr) {
-          const n = parseInt(fr[1], 10), d = parseInt(fr[2], 10);
-          if (!d) return null;
-          const g = gcd(n, d);
-          return { val: n / d, n: n / g, d: d / g };
-        }
-
-        const num = Number(s);
-        if (Number.isFinite(num)) return { val: num, n: num, d: 1 };
-        return null;
-      }
-
-      /* -------------------------------------------------------------
-       * 2. SVG ILUSTRÁCIE: pizza(), choc(), line(), cup()
-       * ------------------------------------------------------------- */
-      function pizza(num, den) {
-        const cx = 60, cy = 60, r = 49;
-        let p = '';
-        for (let i = 0; i < den; i++) {
-          const a1 = (Math.PI * 2 * i) / den - Math.PI / 2;
-          const a2 = (Math.PI * 2 * (i + 1)) / den - Math.PI / 2;
-          const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
-          const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
-          const large = (a2 - a1) > Math.PI ? 1 : 0;
-          const fill = i < num ? '#ffca66' : '#f4f7fb';
-          p += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${fill}" stroke="#162c45" stroke-width="2"/>`;
-        }
-        return `<svg width="122" height="122" viewBox="0 0 120 120" aria-label="Pizza ${num}/${den}">
-          <circle cx="60" cy="60" r="54" fill="#d97706" stroke="#162c45" stroke-width="2.5"/>
-          ${p}
-        </svg>`;
-      }
-
-      function choc(num, den) {
-        const cols = den <= 6 ? den : Math.ceil(den / 2);
-        const rows = den <= 6 ? 1 : 2;
-        const w = 38, h = 34, gap = 6;
-        const W = cols * w + (cols + 1) * gap;
-        const H = rows * h + (rows + 1) * gap;
-        let r = '';
-        for (let i = 0; i < den; i++) {
-          const c = i % cols, row = Math.floor(i / cols);
-          const x = gap + c * (w + gap), y = gap + row * (h + gap);
-          const fill = i < num ? '#2768df' : '#e6eef7';
-          r += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="#162c45" stroke-width="2"/>`;
-        }
-        return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="Čokoláda ${num}/${den}">
-          <rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#dbe7f4" stroke="#162c45" stroke-width="2"/>
-          ${r}
-        </svg>`;
-      }
-
-      function line(num, den) {
-        const x0 = 28, x1 = 332, L = x1 - x0;
-        const xm = x0 + (num / den) * L;
-        let t = '';
-        for (let i = 0; i <= den; i++) {
-          const x = x0 + (i / den) * L;
-          t += `<line x1="${x}" y1="36" x2="${x}" y2="54" stroke="#162c45" stroke-width="2"/>`;
-          if (i === 0 || i === den) {
-            t += `<text x="${x}" y="74" text-anchor="middle" font-size="14" font-weight="800" fill="#162c45">${i === 0 ? 0 : 1}</text>`;
-          }
-        }
-        return `<svg width="360" height="86" viewBox="0 0 360 86" aria-label="Číselná os">
-          <line x1="${x0}" y1="45" x2="${x1}" y2="45" stroke="#162c45" stroke-width="3"/>
-          ${t}
-          <circle cx="${xm}" cy="45" r="8" fill="#19a987" stroke="#162c45" stroke-width="2"/>
-          <text x="${xm}" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#19a987">?</text>
-        </svg>`;
-      }
-
-      function cup(num, den) {
-        const maxH = 82;
-        const fh = Math.round((num / den) * maxH);
-        const yf = 18 + (maxH - fh);
-        let m = '';
-        for (let i = 1; i < den; i++) {
-          const y = 18 + (i / den) * maxH;
-          m += `<line x1="28" y1="${y}" x2="46" y2="${y}" stroke="#162c45" stroke-width="2"/>`;
-        }
-        return `<svg width="118" height="112" viewBox="0 0 118 112" aria-label="Odmerka ${num}/${den}">
-          <rect x="26" y="${yf}" width="58" height="${fh}" rx="4" fill="#19a987" opacity="0.72"/>
-          <path d="M24 14v84q0 8 8 8h46q8 0 8-8V14" fill="none" stroke="#162c45" stroke-width="3"/>
-          <path d="M86 28q18 0 18 26t-18 26" fill="none" stroke="#162c45" stroke-width="3"/>
-          ${m}
-        </svg>`;
-      }
-
-      /* -------------------------------------------------------------
-       * 3. 5 ÚROVNÍ, 40 ÚLOH (každá úroveň po 8 úloh)
-       * ------------------------------------------------------------- */
-      const LEVELS = [
-        { id: 1, title: '1. Základy a zlomky okolo nás', desc: 'Pizza, čokoláda, číselná os a odmerka' },
-        { id: 2, title: '2. Zlomky v histórii', desc: 'Egyptské a rímske zlomky, základný tvar' },
-        { id: 3, title: '3. Sčítanie a odčítanie', desc: 'Rovnaké aj rôzne menovatele, zmiešané čísla' },
-        { id: 4, title: '4. Násobenie a delenie', desc: 'Súčin, podiel a prevrátený zlomok' },
-        { id: 5, title: '5. Chytáky a misie', desc: 'Porovnávanie, čas a slovné úlohy' }
-      ];
-
-      const TASKS = [
-        // 1. Základy a zlomky okolo nás (8)
-        { l: 1, t: 'm', q: 'Aká časť pizze je zafarbená?', v: () => pizza(3, 8), o: ['3/8', '5/8', '3/5', '1/8'], a: '3/8', h: 'Spočítaj žlté kúsky (čitateľ) a všetky kúsky (menovateľ).' },
-        { l: 1, t: 'm', q: 'Koľko dielikov čokolády je modrých?', v: () => choc(2, 5), o: ['2/5', '3/5', '2/3', '1/2'], a: '2/5', h: 'Celok má 5 rovnakých dielikov.' },
-        { l: 1, t: 'm', q: 'Ktorý zlomok je označený na číselnej osi?', v: () => line(1, 4), o: ['1/4', '1/3', '2/4', '3/4'], a: '1/4', h: 'Spočítaj úseky medzi 0 a 1.' },
-        { l: 1, t: 'm', q: 'Aká časť odmerky je plná?', v: () => cup(3, 4), o: ['3/4', '1/4', '2/3', '1/2'], a: '3/4', h: 'Hladina siaha po 3. značku zo 4.' },
-        { l: 1, t: 'i', q: 'Zapíš zlomkom (a/b), koľko pizze je zafarbenej:', v: () => pizza(5, 6), a: '5/6', h: 'Spočítaj žlté časti a daj ich nad zlomkovú čiaru.' },
-        { l: 1, t: 'm', q: 'Ktorý zlomok ukazuje zelený bod?', v: () => line(2, 3), o: ['2/3', '1/3', '1/2', '3/4'], a: '2/3', h: 'Medzi 0 a 1 sú 3 rovnaké časti.' },
-        { l: 1, t: 'm', q: 'Akú časť čokolády tvoria modré kocky?', v: () => choc(3, 8), o: ['3/8', '5/8', '3/5', '1/4'], a: '3/8', h: 'Spolu je 8 kociek.' },
-        { l: 1, t: 'm', q: 'Čo udáva čitateľ (horné číslo) v zlomku?', v: () => pizza(2, 4), o: ['Koľko častí sme vybrali', 'Na koľko častí sme delili celok', 'Počet celých pízz', 'Súčet oboch čísel'], a: 'Koľko častí sme vybrali', h: 'Čitateľ „počíta“ vybrané časti.' },
-
-        // 2. Zlomky v histórii (8)
-        { l: 2, t: 'm', q: 'Ktorá civilizácia zapisovala zlomky ako súčet 1/a (kmeňových zlomkov)?', v: () => cup(1, 2), o: ['Staroveký Egypt', 'Vikingovia', 'Aztékovia', 'Kelti'], a: 'Staroveký Egypt', h: 'Používali symbol oka Hóra a jednotku v čitateli.' },
-        { l: 2, t: 'm', q: 'Ako zapíšeš 3/4 ako súčet dvoch egyptských zlomkov?', v: () => pizza(3, 4), o: ['1/2 + 1/4', '1/3 + 1/4', '1/2 + 1/3', '1/5 + 1/4'], a: '1/2 + 1/4', h: '1/2 = 2/4.' },
-        { l: 2, t: 'm', q: 'Kto rozšíril vodorovnú zlomkovú čiaru?', v: () => line(1, 2), o: ['Arabskí matematici', 'Rimania', 'Eskymáci', 'Pirát Čiernofúz'], a: 'Arabskí matematici', h: 'V 12. storočí ju zaviedol matematik al-Hassár.' },
-        { l: 2, t: 'i', q: 'Vyjadri súčet 1/2 + 1/6 ako jeden zlomok v základnom tvare:', v: () => pizza(2, 3), a: '2/3', h: 'Preveď 1/2 na šestiny (3/6).' },
-        { l: 2, t: 'm', q: 'Ktorý zlomok je kmeňový (egyptský)?', v: () => choc(1, 6), o: ['1/6', '2/6', '3/5', '5/6'], a: '1/6', h: 'Má v čitateli číslo 1.' },
-        { l: 2, t: 'm', q: 'Rímska uncia bola 1/12 celku. Koľko dvanástin je 1/2?', v: () => pizza(6, 12), o: ['6/12', '4/12', '3/12', '8/12'], a: '6/12', h: 'Polovica z 12 je 6.' },
-        { l: 2, t: 'i', q: 'Vykráť zlomok 4/12 na základný tvar (a/b):', v: () => cup(1, 3), a: '1/3', h: 'Deľ čitateľa aj menovateľa číslom 4.' },
-        { l: 2, t: 'm', q: 'Čo znamená, že je zlomok v základnom tvare?', v: () => line(3, 4), o: ['Čitateľ a menovateľ sú nesúdeliteľné', 'Menovateľ je vždy 10', 'Čitateľ je väčší ako menovateľ', 'Je zapísaný ako desatinné číslo'], a: 'Čitateľ a menovateľ sú nesúdeliteľné', h: 'Už sa nedá ďalej vykrátiť.' },
-
-        // 3. Sčítanie a odčítanie (8)
-        { l: 3, t: 'i', q: 'Vypočítaj v základnom tvare: 1/5 + 2/5 =', v: () => choc(3, 5), a: '3/5', h: 'Pri rovnakom menovateli sčítaš len čitateľov.' },
-        { l: 3, t: 'i', q: 'Vypočítaj v základnom tvare: 5/8 - 1/8 =', v: () => pizza(4, 8), a: '1/2', h: 'Výsledok 4/8 ešte vykráť.' },
-        { l: 3, t: 'm', q: 'Koľko je 1/2 + 1/4?', v: () => cup(3, 4), o: ['3/4', '2/6', '1/6', '2/4'], a: '3/4', h: '1/2 = 2/4.' },
-        { l: 3, t: 'i', q: 'Vypočítaj v základnom tvare: 2/3 + 1/6 =', v: () => line(5, 6), a: '5/6', h: '2/3 = 4/6.' },
-        { l: 3, t: 'i', q: 'Vypočítaj v základnom tvare: 7/10 - 1/5 =', v: () => cup(1, 2), a: '1/2', h: '1/5 = 2/10, dostaneš 5/10.' },
-        { l: 3, t: 'm', q: 'Koľko je 1 - 3/8?', v: () => pizza(5, 8), o: ['5/8', '3/8', '4/8', '2/8'], a: '5/8', h: '1 = 8/8.' },
-        { l: 3, t: 'i', q: 'Vypočítaj ako zmiešané číslo (napr. 1 1/2): 3/4 + 3/4 =', v: () => cup(1, 2), a: '1 1/2', h: '6/4 = 3/2 = 1 1/2.' },
-        { l: 3, t: 'i', q: 'Vypočítaj v základnom tvare: 1/3 + 1/6 =', v: () => choc(1, 2), a: '1/2', h: '2/6 + 1/6 = 3/6.' },
-
-        // 4. Násobenie a delenie (8)
-        { l: 4, t: 'i', q: 'Vypočítaj v základnom tvare: 1/2 · 1/3 =', v: () => choc(1, 6), a: '1/6', h: 'Násob čitateľa s čitateľom a menovateľa s menovateľom.' },
-        { l: 4, t: 'i', q: 'Vypočítaj v základnom tvare: 2/3 · 3/4 =', v: () => cup(1, 2), a: '1/2', h: '6/12 po vykrátení.' },
-        { l: 4, t: 'm', q: 'Koľko je 1/2 : 1/4?', v: () => pizza(2, 2), o: ['2', '1/8', '1/2', '4'], a: '2', h: 'Delenie zlomkom = násobenie prevráteným zlomkom.' },
-        { l: 4, t: 'i', q: 'Vypočítaj v základnom tvare: 3 · 1/6 =', v: () => pizza(1, 2), a: '1/2', h: '3/6 = 1/2.' },
-        { l: 4, t: 'i', q: 'Vypočítaj v základnom tvare: 2/5 : 2 =', v: () => choc(1, 5), a: '1/5', h: '2/5 · 1/2 = 2/10.' },
-        { l: 4, t: 'm', q: 'Aký je prevrátený zlomok k 4/7?', v: () => line(4, 7), o: ['7/4', '4/7', '1/7', '3/7'], a: '7/4', h: 'Vymeň čitateľa a menovateľa.' },
-        { l: 4, t: 'i', q: 'Vypočítaj: 3/4 · 8 =', v: () => cup(3, 4), a: '6', h: '(3 · 8) / 4 = 24 / 4.' },
-        { l: 4, t: 'i', q: 'Vypočítaj: 2/3 : 1/3 =', v: () => pizza(2, 2), a: '2', h: '2/3 · 3/1 = 6/3.' },
-
-        // 5. Chytáky a misie (8)
-        { l: 5, t: 'm', q: 'Ktorý zlomok je väčší: 1/3 alebo 1/5?', v: () => pizza(1, 3), o: ['1/3', '1/5', 'Sú rovnaké', 'Nedá sa porovnať'], a: '1/3', h: 'Menší menovateľ znamená väčšie kúsky.' },
-        { l: 5, t: 'm', q: 'Polovica z polovice čokolády je:', v: () => choc(1, 4), o: ['1/4', '1/2', '1/3', '1/8'], a: '1/4', h: '1/2 · 1/2.' },
-        { l: 5, t: 'i', q: 'V triede je 24 žiakov, 1/3 sú dievčatá. Koľko dievčat je v triede?', v: () => cup(1, 3), a: '8', h: '24 : 3.' },
-        { l: 5, t: 'm', q: 'Chyták: Čo je viac – 2/4 pizze alebo 1/2 rovnakej pizze?', v: () => pizza(2, 4), o: ['Sú presne rovnaké', '2/4', '1/2', 'Nedá sa určiť'], a: 'Sú presne rovnaké', h: '2/4 po vykrátení.' },
-        { l: 5, t: 'i', q: 'Z 1 litra vody vypiješ 1/4 a potom ešte 1/4. Koľko litrov OSTANE?', v: () => cup(1, 2), a: '1/2', h: '1 - 2/4.' },
-        { l: 5, t: 'm', q: 'Aký zlomok hodiny tvorí 15 minút?', v: () => line(1, 4), o: ['1/4', '1/3', '1/2', '1/5'], a: '1/4', h: '15 zo 60 minút.' },
-        { l: 5, t: 'm', q: 'Aký zlomok hodiny tvorí 20 minút?', v: () => line(1, 3), o: ['1/3', '1/4', '1/2', '2/5'], a: '1/3', h: '20 zo 60 minút.' },
-        { l: 5, t: 'i', q: 'Vypočítaj v základnom tvare: (1/2 + 1/2) · 3/4 =', v: () => pizza(3, 4), a: '3/4', h: 'Najprv zátvorka (rovno 1).' }
-      ];
-
-      /* -------------------------------------------------------------
-       * 4. LOGIKA HRY
-       * ------------------------------------------------------------- */
-      let queue = [];
-      let idx = 0;
-      let count = 0;
-      let answered = false;
-
-      const viewStart = document.getElementById('viewStart');
-      const viewGame = document.getElementById('viewGame');
-      const viewResult = document.getElementById('viewResult');
-
-      function renderLevels() {
-        const grid = document.getElementById('levelsGrid');
-        grid.innerHTML = LEVELS.map(lv => `
-          <button type="button" class="level-card" data-l="${lv.id}">
-            <span class="lvl-num">Úroveň ${lv.id} • 8 úloh</span>
-            <span class="lvl-name">${lv.title}</span>
-            <span class="lvl-desc">${lv.desc}</span>
-          </button>
-        `).join('');
-
-        grid.querySelectorAll('.level-card').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const id = Number(btn.dataset.l);
-            start(TASKS.filter(x => x.l === id), 'Úroveň ' + id);
-          });
+const F=(a,b)=>`<span class="frac" aria-label="${a} lomeno ${b}"><span class="num">${a}</span><span class="den">${b}</span></span>`;
+const L=[['🍕','Základy a zlomky okolo nás'],['🏺','Zlomky v histórii'],['➕','Sčítanie a odčítanie'],['✖️','Násobenie a delenie'],['🚀','Chytáky a misie']];
+const Q=[
+{q:'Pizza má 8 rovnakých kúskov. Vyfarbených je 3. Akú časť pizze vidíš?',v:'pizza',type:'input',ans:[3,8],hint:'Počítaj vyfarbené kúsky a potom všetky kúsky.',ex:'Menovateľ je počet všetkých rovnakých kúskov. Čitateľ je počet vyfarbených kúskov. Zapíš tieto dva počty nad seba.',ok:'Tri z ôsmich kúskov tvoria '+F(3,8)+'.'},
+{q:'Čo hovorí menovateľ zlomku '+F(3,5)+'?',opts:['Na koľko rovnakých častí je rozdelený celok','Koľko častí sme vybrali','Koľko je celkov','Súčet čitateľa a menovateľa'],ans:0,hint:'Pozri sa na číslo pod čiarou.',ex:'Predstav si čokoládu rozdelenú na rovnaké dieliky. Číslo pod čiarou udáva počet všetkých rovnakých dielikov celku; číslo nad čiarou udáva vybrané dieliky.',ok:'Menovateľ určuje počet rovnakých častí celku.'},
+{q:'Akú časť čokolády tvorí vyfarbených 6 dielikov?',v:'choc',type:'input',ans:[1,2],hint:'Najprv spočítaj všetky dieliky. Zlomok môžeš aj skrátiť.',ex:'Čokoláda má 12 rovnakých dielikov, z toho 6 je vyfarbených. Zapíš počet vyfarbených dielikov nad počet všetkých; potom môžeš obe čísla vydeliť rovnakým číslom.',ok:'Šesť z dvanástich je polovica: '+F(6,12)+' = '+F(1,2)+'.'},
+{q:'Ktorý zlomok je väčší?',opts:[F(2,3),F(2,5),'Sú rovnaké','Nedá sa určiť'],ans:0,hint:'Pri rovnakom čitateli porovnaj veľkosť jedného dielika.',ex:'Oba zlomky predstavujú dva dieliky. Keď celok rozdelíme na menej rovnakých častí, každý dielik je väčší. Porovnaj tretiny a pätiny.',ok:'Dve tretiny sú väčšie ako dve pätiny.'},
+{q:'Ktorý zlomok vznikne skrátením '+F(6,9)+' na základný tvar?',opts:[F(2,3),F(3,6),F(6,3),F(1,3)],ans:0,hint:'Obe čísla vydeľ ich najväčším spoločným deliteľom.',ex:'Pri krátení musíš čitateľa aj menovateľa vydeliť tým istým nenulovým číslom. Čísla 6 a 9 sú obe deliteľné tromi.',ok:F(6,9)+' = '+F(2,3)+'.'},
+{q:'Rozšír '+F(3,4)+' číslom 2. Ktorý zápis dostaneš?',opts:[F(6,8),F(3,8),F(5,6),F(6,4)],ans:0,hint:'Čím násobíš čitateľa, tým násob aj menovateľa.',ex:'Rozširovanie nemení hodnotu zlomku. Predstav si, že každý dielik rozdelíš na dva: zdvojnásobí sa počet vybraných aj všetkých dielikov.',ok:'Po vynásobení oboch častí dvojkou dostaneme '+F(6,8)+'.'},
+{q:'Bod na číselnej osi leží presne na tretej zo štyroch rovnakých častí medzi 0 a 1. Ktoré číslo označuje?',v:'line',type:'input',ans:[3,4],hint:'Menovateľ hovorí, na koľko dielikov je úsek rozdelený.',ex:'Úsek od 0 po 1 má štyri rovnaké dieliky. Bod je po treťom dieliku. Zapíš prejdený počet dielikov nad celkový počet.',ok:'Bod označuje '+F(3,4)+'.'},
+{q:'Zlomok '+F(4,4)+' sa rovná jednému celku.',type:'tf',ans:0,hint:'Čo dostaneš, keď vezmeš všetky štyri zo štyroch dielikov?',ex:'Čitateľ aj menovateľ sú rovnaké. Ak vyberieme všetky dieliky, vyberieme celý celok.',ok:'Áno, štyri štvrtiny sú jeden celok.'},
+{q:'Ktorý zlomok je kmeňový?',opts:[F(1,7),F(2,7),F(3,5),F(7,1)],ans:0,hint:'Kmeňový zlomok má v čitateli jednotku.',ex:'Kmeňový zlomok má tvar 1/n, kde n je kladné celé číslo. Prezri si číslo nad zlomkovou čiarou.',ok:'Kmeňový zlomok má čitateľa 1.'},
+{q:'Egyptskí pisári často vyjadrovali zlomky súčtom rôznych kmeňových zlomkov. Ktorý súčet predstavuje '+F(3,4)+'?',opts:[F(1,2)+' + '+F(1,4),F(1,3)+' + '+F(1,4),F(1,2)+' + '+F(1,8),F(1,4)+' + '+F(1,8)],ans:0,hint:'Polovica sú dve štvrtiny.',ex:'Preveď polovicu na štvrtiny. Potom sčítaj čitatele zlomkov s rovnakým menovateľom. Egypťania poznali aj výnimky, napríklad zlomok 2/3.',ok:'Polovica a štvrtina spolu tvoria tri štvrtiny.'},
+{q:'Babylončania používali šesťdesiatkovú sústavu. Akú časť hodiny tvorí 15 minút?',opts:[F(1,4),F(1,3),F(1,2),F(1,5)],ans:0,hint:'Hodina má 60 minút. Vytvor zlomok 15 zo 60.',ex:'Zapíš 15 minút ako časť zo 60 minút. Čitateľa aj menovateľa môžeš vydeliť 15. Šesťdesiat má veľa deliteľov, čo uľahčuje delenie.',ok:'15 minút je štvrtina hodiny.'},
+{q:'Ktorý matematik v Európe používal zlomkovú čiaru vo svojom diele Liber abbaci?',opts:['Fibonacci','Archimedes','Euklides','Pytagoras'],ans:0,hint:'Jeho meno sa spája aj so známou postupnosťou čísel.',ex:'Hľadaj stredovekého talianskeho matematika, ktorý v roku 1202 napísal Liber abbaci. Zlomková čiara sa predtým objavovala aj v matematike arabského sveta.',ok:'Leonardo Fibonacci použil zlomkovú čiaru v diele Liber abbaci.'},
+{q:'S ktorým učencom arabského sveta sa často spája skoré používanie zlomkovej čiary?',opts:['al-Hassár','Isaac Newton','Galileo Galilei','René Descartes'],ans:0,hint:'Ide o matematika zo stredovekého Maghrebu.',ex:'Hľadaj meno stredovekého matematika z arabského sveta. Historické prvenstvá sa dokazujú z dochovaných prameňov, preto sú formulácie opatrné.',ok:'Zlomková čiara sa často pripisuje al-Hassárovi; používal ju aj Fibonacci.'},
+{q:'Rimania delili jednotku as na 12 uncí. Koľko uncí je polovica asa?',type:'input',ans:[6,1],hint:'Vypočítaj polovicu z 12.',ex:'Celý as obsahoval 12 uncí. Rozdeľ 12 na dve rovnaké skupiny a zisti veľkosť jednej z nich.',ok:'Polovica asa je 6 uncí.'},
+{q:'Archimedes dokázal, že číslo π je menšie ako '+F(22,7)+'. Je '+F(22,7)+' presná hodnota π?',type:'tf',ans:1,hint:'Odhad a presná hodnota nie sú to isté.',ex:'Archimedes určil hranice pre π; zlomok 22/7 je užitočné približné číslo a horná hranica, nie presná hodnota π.',ok:'Nie. '+F(22,7)+' je iba približná hodnota π.'},
+{q:'S Horovým okom sa tradične spájajú zlomky '+F(1,2)+', '+F(1,4)+', '+F(1,8)+' a ďalšie. Koľko je '+F(1,2)+' + '+F(1,4)+' + '+F(1,8)+'?',opts:[F(7,8),F(3,14),F(3,8),F(1,1)],ans:0,hint:'Premeň všetky časti na osminy.',ex:'Polovica sú štyri osminy a štvrtina dve osminy. Sčítaj tieto počty s jednou osminou. Spojenie s okom sa často uvádza, jeho historická interpretácia je diskutovaná.',ok:'Štyri, dve a jedna osmina tvoria spolu sedem osmín.'},
+{q:'Vypočítaj '+F(2,7)+' + '+F(3,7)+'.',type:'input',ans:[5,7],hint:'Sčítaš rovnaké dieliky. Mení sa ich veľkosť?',ex:'Menovatele sú rovnaké, takže dieliky majú rovnakú veľkosť. Sčítaj ich počty v čitateľoch; menovateľ ponechaj.',ok:'Dve sedminy a tri sedminy sú päť sedmín.'},
+{q:'Vypočítaj '+F(7,9)+' − '+F(2,9)+'.',type:'input',ans:[5,9],hint:'Odober dve devätiny zo siedmich devätín.',ex:'Menovatele sú rovnaké. Od počtu dielikov v prvom čitateli odčítaj počet v druhom; veľkosť dielikov zostáva rovnaká.',ok:'Zostane päť devätín.'},
+{q:'Vypočítaj '+F(1,2)+' + '+F(1,3)+'.',type:'input',ans:[5,6],hint:'Nájdi spoločný násobok čísiel 2 a 3.',ex:'Najprv nájdi spoločného menovateľa: 6. Polovicu rozšír tromi a tretinu dvomi. Teraz môžeš sčítať čitatele; menovateľ ostane 6.',ok:F(1,2)+' + '+F(1,3)+' = '+F(3,6)+' + '+F(2,6)+' = '+F(5,6)+'.'},
+{q:'Vypočítaj '+F(3,4)+' − '+F(1,6)+'.',type:'input',ans:[7,12],hint:'Spoločný menovateľ 4 a 6 môže byť 12.',ex:'Použi spoločný menovateľ 12. Prvý zlomok rozšír tromi a druhý dvomi. Potom odčítaj čitatele a ponechaj menovateľa.',ok:F(9,12)+' − '+F(2,12)+' = '+F(7,12)+'.'},
+{q:'Kde je chyba? '+F(1,4)+' + '+F(2,4)+' = '+F(3,8)+'.',opts:['Sčítali sa aj menovatele','Nesprávne sa sčítali čitatele','Zlomky treba najprv prevrátiť','Chyba tam nie je'],ans:0,hint:'Štvrtiny zostávajú štvrtinami.',ex:'Dieliky sú rovnako veľké. Sčítaj ich počet, ale nemen ich veľkosť. Pozri sa, čo sa stalo s menovateľom.',ok:'Menovateľ má zostať 4; výsledok je '+F(3,4)+'.'},
+{q:'Vypočítaj 1 '+F(1,2)+' + '+F(1,4)+'.',type:'input',ans:[7,4],hint:'Celú jednotku si zatiaľ odlož a sčítaj zlomkové časti.',ex:'Polovicu rozšír na štvrtiny. K zlomkovej časti pripočítaj ďalšiu štvrtinu a potom vráť celú jednotku. Výsledok môžeš zapísať aj ako nepravý zlomok.',ok:'Výsledok je 1 '+F(3,4)+' čiže '+F(7,4)+'.'},
+{q:'Vypočítaj 2 − '+F(3,4)+'.',type:'input',ans:[5,4],hint:'Zapíš obe celé jednotky ako štvrtiny.',ex:'Jedna jednotka má štyri štvrtiny. Dve jednotky teda premeň na štvrtiny a odpočítaj tri štvrtiny.',ok:'Osem štvrtín mínus tri štvrtiny je päť štvrtín.'},
+{q:'Pri sčítaní zlomkov s rôznymi menovateľmi môžeme vždy jednoducho sčítať čitatele a menovatele.',type:'tf',ans:1,hint:'Pomysli na sčítanie polovíc a tretín: sú dieliky rovnako veľké?',ex:'Rôzne menovatele znamenajú rôzne veľké dieliky. Pred sčítaním ich premeň na rovnako veľké dieliky pomocou spoločného menovateľa.',ok:'Nie, najprv potrebujeme spoločného menovateľa.'},
+{q:'Vypočítaj 3 × '+F(2,5)+'.',type:'input',ans:[6,5],hint:'Ide o tri skupiny po dvoch pätinách.',ex:'Celé číslo môžeš zapísať s menovateľom 1. Vynásob čitatele a potom menovatele; alebo si predstav opakované sčítanie.',ok:'Tri skupiny po dvoch pätinách tvoria šesť pätín.'},
+{q:'Vypočítaj '+F(2,3)+' × '+F(3,4)+'.',type:'input',ans:[1,2],hint:'Násob čitateľa s čitateľom a menovateľa s menovateľom.',ex:'Pri násobení hľadáme časť z časti, nie súčet rovnako veľkých dielikov, preto netreba spoločného menovateľa. Vynásob čitatele a menovatele a zlomok skráť.',ok:F(2,3)+' × '+F(3,4)+' = '+F(6,12)+' = '+F(1,2)+'.'},
+{q:'Pred násobením '+F(4,9)+' × '+F(3,8)+' môžeš krížom krátiť. Čo môžeš vydeliť číslom 4?',opts:['Čísla 4 a 8','Čísla 4 a 9','Čísla 3 a 8','Len číslo 4'],ans:0,hint:'Hľadaj jednu štvorku v čitateli a jej násobok v druhom menovateli.',ex:'Pri súčine môžeš deliť spoločným číslom jeden činiteľ v čitateli a jeden v menovateli. Hľadaj čísla deliteľné štyrmi v opačných polohách.',ok:'Čísla 4 a 8 možno vydeliť štyrmi; celý súčin vyjde '+F(1,6)+'.'},
+{q:'Vypočítaj '+F(3,4)+' ÷ '+F(1,2)+'.',type:'input',ans:[3,2],hint:'Delenie zlomkom zmeň na násobenie jeho prevrátenou hodnotou.',ex:'Pýtame sa, koľko polovíc sa zmestí do troch štvrtín. Delenie nenulovým zlomkom nahradíme násobením prevráteným zlomkom, pretože ich súčin je 1. Prevráť druhý zlomok a vynásob.',ok:F(3,4)+' × '+F(2,1)+' = '+F(3,2)+'.'},
+{q:'Kde je chyba? '+F(2,3)+' ÷ '+F(4,5)+' = '+F(3,2)+' × '+F(4,5)+'.',opts:['Prevrátil sa prvý zlomok namiesto druhého','Oba zlomky sa mali sčítať','Treba prevrátiť oba zlomky','Chyba tam nie je'],ans:0,hint:'Pri delení sa prevracia deliteľ, teda číslo za znakom ÷.',ex:'Pri delení prvý zlomok ponechaj. Znak delenia zmeň na násobenie a prevráť druhý, nenulový zlomok.',ok:'Správny postup je '+F(2,3)+' × '+F(5,4)+' = '+F(5,6)+'.'},
+{q:'Vypočítaj ('+F(1,2)+' + '+F(1,4)+') × '+F(2,3)+'.',type:'input',ans:[1,2],hint:'Najprv vypočítaj zátvorku.',ex:'Najprv sčítaj zlomky v zátvorke pomocou spoločného menovateľa 4. Potom výsledok vynásob druhým zlomkom a skráť.',ok:'V zátvorke sú tri štvrtiny; po vynásobení dostaneme polovicu.'},
+{q:'Vypočítaj zložený zlomok: ('+F(3,5)+') / ('+F(9,10)+').',type:'input',ans:[2,3],hint:'Zložený zlomok je delenie horného zlomku dolným.',ex:'Zapíš výraz ako delenie. Druhý zlomok prevráť, zmeň delenie na násobenie a súčin skráť.',ok:F(3,5)+' × '+F(10,9)+' = '+F(2,3)+'.'},
+{q:'Pri násobení zlomkov musíme najprv nájsť spoločného menovateľa.',type:'tf',ans:1,hint:'Pri násobení hľadáme časť z časti.',ex:'Spoločný menovateľ potrebujeme pri sčítaní či odčítaní. Pri násobení násobíme čitatele medzi sebou a menovatele medzi sebou.',ok:'Nie. Pri násobení spoločného menovateľa nepotrebujeme.'},
+{q:'Prečo '+F(1,2)+' + '+F(1,3)+' nie je '+F(2,5)+'?',opts:['Polovice a tretiny sú rôzne veľké dieliky','Lebo čitatele sa nikdy nesčítavajú','Lebo zlomky nemožno sčítať','Lebo výsledok musí byť menší než oba zlomky'],ans:0,hint:'Predstav si polovicu pizze a tretinu rovnako veľkej pizze.',ex:'Pri sčítaní musia byť dieliky rovnako veľké. Preveď polovice a tretiny napríklad na šestiny, až potom sčítaj ich počty.',ok:'Správny súčet je '+F(3,6)+' + '+F(2,6)+' = '+F(5,6)+'.'},
+{q:'Čo vyjde, keď 4 vydelíš '+F(1,2)+'?',opts:['8','2','4','½'],ans:0,hint:'Koľko polovíc sa zmestí do jedného celku?',ex:'Do každého celku sa zmestia dve polovice. Zisti, koľko polovíc sa zmestí do štyroch celkov. Delenie polovicou je rovnaké ako násobenie dvomi.',ok:'Do štyroch celkov sa zmestí osem polovíc.'},
+{q:'Prečo zlomok s nulou v menovateli nie je definovaný?',opts:['Delenie nulou nemá jednoznačný zmysluplný výsledok','Lebo nula je príliš malá','Lebo čitateľ musí byť nula','Lebo všetky zlomky musia byť menšie než 1'],ans:0,hint:'Uvažuj, či existuje číslo, ktoré po vynásobení nulou dá 1.',ex:'Zlomok predstavuje delenie. Napríklad 1 ÷ 0 by vyžadovalo číslo, ktoré po vynásobení nulou dá 1. Také číslo neexistuje; ani 0 ÷ 0 nemá jediný výsledok.',ok:'Nulou deliť nemožno, preto menovateľ nesmie byť nula.'},
+{q:'Zostala ti polovica z polovice čokolády. Aká časť celej čokolády to je?',type:'input',ans:[1,4],hint:'„Polovica z“ znamená násobenie polovicou.',ex:'Predstav si celý diel rozdelený na dve polovice. Jednu polovicu rozdeľ ešte na dve rovnaké časti. Akú časť celku tvorí jedna z nich?',ok:'Polovica polovice je štvrtina.'},
+{q:'Recept potrebuje '+F(3,4)+' litra mlieka. Koľko litra treba na polovicu receptu?',type:'input',ans:[3,8],hint:'Vypočítaj polovicu z troch štvrtín.',ex:'Polovica receptu vyžaduje polovicu každej prísady. Vynásob tri štvrtiny jednou polovicou; vynásob čitatele aj menovatele.',ok:'Na polovicu receptu treba '+F(3,8)+' litra.'},
+{q:'Tričko stojí 20 €. Zľava je '+F(1,4)+' ceny. Koľko eur zaplatíš?',type:'input',ans:[15,1],hint:'Najprv zisti štvrtinu z 20 €, potom ju odpočítaj.',ex:'Cenu rozdeľ na štyri rovnaké časti. Jedna časť je zľava. Od pôvodnej ceny odpočítaj hodnotu zľavy.',ok:'Zľava je 5 €, zaplatíš 15 €.'},
+{q:'Odmerka je rozdelená na 4 rovnaké diely a naplnená po tretí dielik. Aká časť odmerky je plná?',v:'cup',type:'input',ans:[3,4],hint:'Počítaj plné dieliky aj všetky rovnako veľké dieliky.',ex:'Odmerka má štyri rovnaké diely. Tri sú naplnené. Počet plných dielov zapíš nad počet všetkých dielov.',ok:'Odmerka je plná do troch štvrtín.'},
+{q:'Mám číslo. Keď ho vynásobím '+F(2,3)+', dostanem 8. Aké číslo mám?',opts:['12','6','10','16'],ans:0,hint:'Dve tretiny hľadaného čísla sú 8. Koľko je jedna tretina?',ex:'Ak dve rovnaké tretiny tvoria 8, jedna tretina je polovica z 8. Hľadaný celok tvoria tri také tretiny.',ok:'Jedna tretina je 4, tri tretiny sú 12.'}
+];
+const $=id=>document.getElementById(id);
+let list=[],pos=0,selected=null,selectedCorrect=false,attempts=0,solved=false,records=[];
+function pizza(){let paths='';for(let i=0;i<8;i++){let a=-Math.PI/2+i*Math.PI/4,b=a+Math.PI/4;paths+=`<path d="M 90 90 L ${90+72*Math.cos(a)} ${90+72*Math.sin(a)} A 72 72 0 0 1 ${90+72*Math.cos(b)} ${90+72*Math.sin(b)} Z" fill="${i<3?'#ffbe5d':'#fff4dd'}" stroke="#c37b40" stroke-width="2"/>`}return `<svg viewBox="0 0 180 180" width="190" aria-label="Pizza, tri z ôsmich dielov sú vyfarbené">${paths}</svg>`}
+function visual(v){if(v==='pizza')return pizza();if(v==='choc'){let s='';for(let i=0;i<12;i++)s+=`<rect x="${8+(i%4)*44}" y="${8+Math.floor(i/4)*34}" width="40" height="30" rx="4" fill="${i<6?'#a56b51':'#e9d8c8'}"/>`;return `<svg viewBox="0 0 192 120" width="250" aria-label="Čokoláda, šesť z dvanástich dielov je vyfarbených">${s}</svg>`}if(v==='line')return '<svg viewBox="0 0 320 90" width="340" aria-label="Číselná os od nula po jedna s bodom na tretej značke zo štyroch"><path d="M35 42 H285" stroke="#789" stroke-width="3"/><path d="M35 34v16 M97.5 34v16 M160 34v16 M222.5 34v16 M285 34v16" stroke="#789" stroke-width="2"/><circle cx="222.5" cy="42" r="8" fill="#2768df"/><text x="30" y="75">0</text><text x="280" y="75">1</text></svg>';return '<svg viewBox="0 0 180 190" width="170" aria-label="Odmerka vyfarbená do troch štvrtín"><path d="M38 20 L50 165 H130 L142 20" fill="#f2f9fa" stroke="#66818d" stroke-width="4"/><path d="M44 56 L50 165 H130 L136 56 Z" fill="#66cfc2"/><path d="M43 56 H137 M46 92 H134 M48 128 H132" stroke="#66818d" stroke-width="2" stroke-dasharray="5 4"/></svg>'}
+function show(id){for(const x of ['home','game','results'])$(x).hidden=x!==id;window.scrollTo(0,0)}
+function start(level){list=level===null?Q.map((_,i)=>i):Q.map((_,i)=>i).filter(i=>Math.floor(i/8)===level);pos=0;records=[];show('game');render()}
+function render(){
+  const i=list[pos],q=Q[i],lev=Math.floor(i/8);
+  selected=null;selectedCorrect=false;attempts=0;solved=false;
+  $('levelTag').textContent=L[lev][0]+' ÚROVEŇ '+(lev+1)+' · '+L[lev][1];
+  $('question').innerHTML=q.q;
+  $('context').textContent=q.type==='input'?'Napíš číslo alebo zlomok (napr. 3/4, 0,75 alebo 0.75).':q.type==='tf'?'Rozhodni, či je tvrdenie pravdivé.':'Vyber jednu správnu odpoveď.';
+  $('visual').hidden=!q.v;
+  if(q.v)$('visual').innerHTML=visual(q.v);
+  $('hint').hidden=true;$('feedback').hidden=true;$('nextBtn').hidden=true;$('checkBtn').hidden=false;$('hintBtn').hidden=false;
+  const area=$('answerArea');area.innerHTML='';
+  if(q.type==='input'){
+    area.innerHTML='<label for="answer" class="subtle">Tvoja odpoveď</label><input id="answer" class="input" type="text" inputmode="text" autocomplete="off" placeholder="Napr. 3/4 alebo 0,75">';
+    $('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+  } else {
+    const rawOpts=q.type==='tf'
+      ? [{label:'Pravda',ok:q.ans===0},{label:'Nepravda',ok:q.ans===1}]
+      : shuffleArray(q.opts.map((o,idx)=>({label:o,ok:idx===q.ans})));
+    const box=document.createElement('div');box.className='choices';
+    rawOpts.forEach((o,j)=>{
+      const b=document.createElement('button');
+      b.className='choice';
+      b.innerHTML=`<strong>${String.fromCharCode(65+j)}.</strong> ${o.label}`;
+      b.setAttribute('aria-pressed','false');
+      b.onclick=()=>{
+        selected=j;
+        selectedCorrect=o.ok;
+        box.querySelectorAll('button').forEach((el,k)=>{
+          el.classList.toggle('selected',k===j);
+          el.setAttribute('aria-pressed',String(k===j));
         });
-      }
-
-      function start(list, label) {
-        queue = list.slice();
-        idx = 0;
-        count = 0;
-        document.getElementById('hudCorrect').textContent = '0';
-        document.getElementById('hudMode').textContent = label;
-        viewStart.classList.add('hidden');
-        viewResult.classList.add('hidden');
-        viewGame.classList.remove('hidden');
-        renderTask();
-      }
-
-      function renderTask() {
-        if (idx >= queue.length) return finish();
-        answered = false;
-        const item = queue[idx];
-        const lv = LEVELS.find(x => x.id === item.l);
-
-        document.getElementById('gLevel').textContent = lv ? lv.title : 'Úroveň ' + item.l;
-        document.getElementById('gCount').textContent = `Úloha ${idx + 1} / ${queue.length}`;
-        document.getElementById('gBar').style.width = `${Math.round(((idx + 1) / queue.length) * 100)}%`;
-        document.getElementById('gTitle').textContent = item.q;
-        document.getElementById('gVisual').innerHTML = item.v ? item.v() : '';
-
-        const hintEl = document.getElementById('gHint');
-        hintEl.className = 'hint-box';
-        hintEl.textContent = '💡 Nápoveda: ' + item.h;
-
-        const fb = document.getElementById('gFb');
-        fb.className = 'fb';
-        fb.textContent = '';
-
-        document.getElementById('btnNext').classList.add('hidden');
-
-        const ansEl = document.getElementById('gAnswer');
-        if (item.t === 'm') {
-          ansEl.innerHTML = `<div class="opts">
-            ${item.o.map(o => `<button type="button" class="opt-btn" data-o="${o.replace(/"/g, '&quot;')}">${o}</button>`).join('')}
-          </div>`;
-          ansEl.querySelectorAll('.opt-btn').forEach(btn => {
-            btn.addEventListener('click', () => check(btn.dataset.o === item.a, btn, item));
-          });
-        } else {
-          ansEl.innerHTML = `<div class="inp-row">
-            <input type="text" class="ans-inp" id="ansInp" placeholder="napr. 1/2 alebo 1 1/2" autocomplete="off" />
-            <button type="button" class="btn btn-blue" id="btnCheck">Skontrolovať</button>
-          </div>`;
-          const inp = document.getElementById('ansInp');
-          const chk = document.getElementById('btnCheck');
-          const submit = () => {
-            const u = parse(inp.value);
-            const t = parse(item.a);
-            if (!u || !t) {
-              fb.className = 'fb show bad';
-              fb.textContent = 'Zadaj platný zlomok (napr. 3/4), celé číslo alebo zmiešané číslo (napr. 1 1/2).';
-              return;
-            }
-            const ok = Math.abs(u.val - t.val) < 1e-6;
-            check(ok, chk, item);
-          };
-          chk.addEventListener('click', submit);
-          inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
-          inp.focus();
-        }
-      }
-
-      function check(isOk, el, item) {
-        if (answered) return;
-        const fb = document.getElementById('gFb');
-        if (isOk) {
-          answered = true;
-          count++;
-          document.getElementById('hudCorrect').textContent = String(count);
-          if (el && el.classList.contains('opt-btn')) el.classList.add('ok');
-          document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
-          const inp = document.getElementById('ansInp');
-          const chk = document.getElementById('btnCheck');
-          if (inp) inp.disabled = true;
-          if (chk) chk.disabled = true;
-          fb.className = 'fb show good';
-          fb.textContent = `Správne! (+10 XP) Odpoveď: ${item.a}`;
-          document.getElementById('btnNext').classList.remove('hidden');
-        } else {
-          if (el && el.classList.contains('opt-btn')) {
-            el.classList.add('no');
-            el.disabled = true;
-          }
-          fb.className = 'fb show bad';
-          fb.textContent = 'Skús to ešte raz alebo využi tlačidlo Nápoveda.';
-        }
-      }
-
-      /* -------------------------------------------------------------
-       * 5. KONIEC HRY – pripočítanie XP do localStorage ('testokazi_eduhry_xp')
-       * ------------------------------------------------------------- */
-      function finish() {
-        const earnedXP = count * 10;
-        (function addPortalXP(points) {
-          try {
-            const key = 'testokazi_eduhry_xp';
-            const current = parseInt(localStorage.getItem(key) || '0', 10);
-            localStorage.setItem(key, String(current + points));
-          } catch (e) {}
-        })(earnedXP);
-
-        viewGame.classList.add('hidden');
-        viewResult.classList.remove('hidden');
-        document.getElementById('rCorrect').textContent = `${count} / ${queue.length}`;
-        document.getElementById('rXP').textContent = `+${earnedXP} XP`;
-        document.getElementById('rXpMsg').textContent = `+${earnedXP} XP sa pripočítalo do hlavného portálu TESTOKAZI - EDUHRY!`;
-        document.getElementById('hudMode').textContent = 'Dokončené';
-      }
-
-      document.getElementById('btnAll').addEventListener('click', () => start(TASKS, 'Celá výprava (40 úloh)'));
-      document.getElementById('btnNext').addEventListener('click', () => { idx++; renderTask(); });
-      document.getElementById('btnHint').addEventListener('click', () => document.getElementById('gHint').classList.toggle('show'));
-      document.getElementById('btnMenu').addEventListener('click', () => {
-        viewGame.classList.add('hidden');
-        viewResult.classList.add('hidden');
-        viewStart.classList.remove('hidden');
-        document.getElementById('hudMode').textContent = '5 úrovní / 40 úloh';
-      });
-      document.getElementById('btnRetry').addEventListener('click', () => {
-        viewResult.classList.add('hidden');
-        viewStart.classList.remove('hidden');
-        document.getElementById('hudMode').textContent = '5 úrovní / 40 úloh';
-      });
-
-      renderLevels();
-    })();
-  </script>
+      };
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+  }
+  update();
+}
+function update(){const done=records.length,pct=Math.round(done/list.length*100);$('progressText').textContent=`Úloha ${pos+1} / ${list.length}`;$('progressPct').textContent=pct+' % hotovo';$('fill').style.width=pct+'%';$('progress').setAttribute('aria-valuenow',pct);$('score').textContent='⭐ Skóre: '+records.filter(r=>r.first).length*10;$('first').textContent='🎯 Na prvý pokus: '+records.filter(r=>r.first).length}
+function parse(s){s=s.trim().replace(/\s+/g,'').replace(',','.');if(/^[-+]?\d+\/[+-]?\d+$/.test(s)){let [a,b]=s.split('/').map(Number);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||b===0)return null;return a/b}if(/^[-+]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)){let n=Number(s);return Number.isFinite(n)?n:null}return null}
+function check(){if(solved)return;const q=Q[list[pos]];let correct;if(q.type==='input'){let value=parse($('answer').value);if(value===null){feedback('bad','Ešte malý krok','Zadaj platné číslo alebo zlomok s nenulovým menovateľom, napríklad 3/4.');return}correct=Math.abs(value-q.ans[0]/q.ans[1])<1e-9}else{if(selected===null){feedback('bad','Vyber odpoveď','Najprv označ jednu z možností.');return}correct=selectedCorrect}attempts++;if(correct){solved=true;records.push({index:list[pos],first:attempts===1});feedback('good','Výborne, podarilo sa! 🎉',q.ok);$('checkBtn').hidden=true;$('hintBtn').hidden=true;$('nextBtn').hidden=false;$('nextBtn').textContent=pos===list.length-1?'Pozrieť výsledky →':'Ďalšia úloha →';$('answerArea').querySelectorAll('button,input').forEach(e=>e.disabled=true);update()}else feedback('bad','Nevadí, poďme na to spolu 💪',q.ex+' Potom to skús znova.')}
+function feedback(cls,title,msg){const e=$('feedback');e.className='feedback '+cls;e.innerHTML='<strong>'+title+'</strong><p>'+msg+'</p>';e.hidden=false}
+function finish(){
+  const count=records.filter(r=>r.first).length,xp=count*10,percent=Math.round(count/list.length*100);
+  addPortalXP(xp);
+  const by=L.map((l,i)=>({l,r:records.filter(x=>Math.floor(x.index/8)===i)})).filter(x=>x.r.length);
+  $('results').innerHTML=`<div class="result"><div class="eyebrow">Výprava dokončená</div><h1>Skvelá práca! 🎉</h1><p>Vyriešil/a si všetkých <strong>${list.length}</strong> úloh vo svojej výprave.</p><p><strong>${percent} %</strong> na prvý pokus · <strong>${xp}</strong> bodov · ${count} z ${list.length} na prvý pokus</p><div class="xp-pill">⚡ +${xp} XP pripočítaných do TESTOKAZI - EDUHRY!</div><p class="subtle">Úspešnosť a body počítame podľa prvého pokusu. Všetky úlohy si vyriešil/a správne, aj keď niektoré potrebovali viac pokusov.</p><div class="score-grid">${by.map(x=>{let n=x.r.filter(r=>r.first).length;return `<div class="score-box">${x.l[0]} ${x.l[1]}<b>${n} / ${x.r.length}</b>${n===x.r.length?'Majster tejto úrovne! 🌟':'Oplatí sa ešte precvičiť 💪'}</div>`}).join('')}</div><div class="actions" style="justify-content:center"><button class="primary" id="again">Hrať znova →</button><button class="ghost" id="choose">Vybrať úroveň</button><a href="index.html" class="ghost">← Späť na TESTOKAZI - EDUHRY</a></div></div>`;
+  show('results');
+  $('again').onclick=()=>start(null);
+  $('choose').onclick=()=>show('home');
+}
+$('levels').innerHTML=L.map((l,i)=>`<button class="level" data-level="${i}"><span class="icon">${l[0]}</span><b>${l[1]}</b><small>Úroveň ${i+1} · 8 úloh →</small></button>`).join('');
+document.querySelectorAll('.level').forEach(b=>b.onclick=()=>start(Number(b.dataset.level)));
+$('start').onclick=()=>start(null);
+$('homeBtn').onclick=()=>show('home');
+$('hintBtn').onclick=()=>{$('hint').textContent='💡 '+Q[list[pos]].hint;$('hint').hidden=false};
+$('checkBtn').onclick=check;
+$('nextBtn').onclick=()=>{if(pos+1<list.length){pos++;render()}else finish()};
+</script>
 </body>
 </html>

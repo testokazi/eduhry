@@ -419,27 +419,27 @@
     // 18 kôl pretekov na tému POMER (7. ročník)
     const QUESTIONS = [
       // Úsek 1: Zavedenie pojmu pomer
-      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "V triede je 12 dievčat a 10 chlapcov. Aký je pomer dievčat ku chlapcom?", opts: ["12 : 10", "10 : 12", "12 : 22"], a: 0, exp: "Prvé uvádzame dievčatá (12), potom chlapcov (10): 12 : 10." },
-      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Aký je význam zápisu pomeru 2 : 3?", opts: ["Porovnanie dvoch čísel", "Rozdiel 2 a 3", "Súčet 2 a 3"], a: 0, exp: "Pomer porovnáva dve veľkosti podielom (2 ku 3)." },
-      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Sirup riedime s vodou v pomere 1 : 4. Čoho je v pohári viac?", opts: ["Vody", "Sirupu", "Je ich rovnako"], a: 0, exp: "Na 1 diel sirupu pripadajú až 4 diely vody." },
-      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Platí, že pomer 2 : 5 je to isté ako 5 : 2?", opts: ["Nie, záleží na poradí", "Áno, vždy", "Iba pri párnych číslach"], a: 0, exp: "V pomere vždy záleží na poradí členov!" },
-      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "V košíku sú 3 jablká a 5 hrušiek. Pomer hrušiek k jablkám je:", opts: ["5 : 3", "3 : 5", "5 : 8"], a: 0, exp: "Najprv idú hrušky (5), potom jablká (3)." },
-      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Ako inak môžeme zapísať pomer 3 : 4?", opts: ["3/4", "4/3", "3,4"], a: 0, exp: "Pomer je vlastne podiel, preto sa dá zapísať aj zlomkom 3/4." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "V triede je 12 dievčat a 10 chlapcov. Aký je pomer dievčat ku chlapcom?", opts: ["12 : 22", "12 : 10", "10 : 12"], a: 1, exp: "Prvé uvádzame dievčatá (12), potom chlapcov (10): 12 : 10." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Aký je význam zápisu pomeru 2 : 3?", opts: ["Porovnanie dvoch čísel", "Súčet 2 a 3", "Rozdiel 2 a 3"], a: 0, exp: "Pomer porovnáva dve veľkosti podielom (2 ku 3)." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Sirup riedime s vodou v pomere 1 : 4. Čoho je v pohári viac?", opts: ["Je ich rovnako", "Vody", "Sirupu"], a: 1, exp: "Na 1 diel sirupu pripadajú až 4 diely vody." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Platí, že pomer 2 : 5 je to isté ako 5 : 2?", opts: ["Nie, záleží na poradí", "Iba pri párnych číslach", "Áno, vždy"], a: 0, exp: "V pomere vždy záleží na poradí členov!" },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "V košíku sú 3 jablká a 5 hrušiek. Pomer hrušiek k jablkám je:", opts: ["5 : 8", "5 : 3", "3 : 5"], a: 1, exp: "Najprv idú hrušky (5), potom jablká (3)." },
+      { lvl: "Úsek 1 • Zavedenie pojmu pomer", q: "Ako inak môžeme zapísať pomer 3 : 4?", opts: ["3/4", "3,4", "4/3"], a: 0, exp: "Pomer je vlastne podiel, preto sa dá zapísať aj zlomkom 3/4." },
 
       // Úsek 2: Krátenie a rozširovanie (základný tvar)
-      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 4 : 6 na základný tvar:", opts: ["2 : 3", "1 : 2", "3 : 2"], a: 0, exp: "Oba členy vydelíme číslom 2: 4÷2 = 2, 6÷2 = 3." },
-      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 10 : 15 na základný tvar:", opts: ["2 : 3", "5 : 10", "3 : 5"], a: 0, exp: "Krátime číslom 5: 10÷5 = 2, 15÷5 = 3." },
-      { lvl: "Úsek 2 • Základný tvar", q: "Doplň chýbajúce číslo: 1 : 2 = ? : 8", opts: ["4", "2", "6"], a: 0, exp: "Druhé číslo sa zväčšilo 4× (2×4=8), prvé tiež: 1×4 = 4." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 4 : 6 na základný tvar:", opts: ["3 : 2", "1 : 2", "2 : 3"], a: 2, exp: "Oba členy vydelíme číslom 2: 4÷2 = 2, 6÷2 = 3." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 10 : 15 na základný tvar:", opts: ["2 : 3", "3 : 5", "5 : 10"], a: 0, exp: "Krátime číslom 5: 10÷5 = 2, 15÷5 = 3." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Doplň chýbajúce číslo: 1 : 2 = ? : 8", opts: ["2", "6", "4"], a: 2, exp: "Druhé číslo sa zväčšilo 4× (2×4=8), prvé tiež: 1×4 = 4." },
       { lvl: "Úsek 2 • Základný tvar", q: "Zjednoduš pomer 12 : 12:", opts: ["1 : 1", "12 : 1", "2 : 1"], a: 0, exp: "Krátime číslom 12 a dostaneme 1 : 1." },
-      { lvl: "Úsek 2 • Základný tvar", q: "Doplň: 2 : 3 = 6 : ?", opts: ["9", "6", "12"], a: 0, exp: "Pomer sme rozšírili 3×: 2×3=6, 3×3=9." },
-      { lvl: "Úsek 2 • Základný tvar", q: "Ktorý pomer je v základnom tvare?", opts: ["3 : 7", "6 : 9", "4 : 8"], a: 0, exp: "Čísla 3 a 7 už nemajú spoločného deliteľa väčšieho ako 1." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Doplň: 2 : 3 = 6 : ?", opts: ["12", "6", "9"], a: 2, exp: "Pomer sme rozšírili 3×: 2×3=6, 3×3=9." },
+      { lvl: "Úsek 2 • Základný tvar", q: "Ktorý pomer je v základnom tvare?", opts: ["6 : 9", "4 : 8", "3 : 7"], a: 2, exp: "Čísla 3 a 7 už nemajú spoločného deliteľa väčšieho ako 1." },
 
       // Úsek 3: Pomer v praxi a zaujímavosti
-      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Najčastejší pomer strán moderných monitorov a TV (Full HD) je:", opts: ["16 : 9", "4 : 3", "1 : 1"], a: 0, exp: "Širokouhlý obraz má pomer šírky k výške 16 : 9." },
-      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Miešame farbu v pomere 1 : 2 (modrá : žltá). Na 3 dcl modrej dáme žltej:", opts: ["6 dcl", "1,5 dcl", "5 dcl"], a: 0, exp: "Žltej je 2× viac než modrej: 3 × 2 = 6 dcl." },
-      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "V školskej jedálni je pomer polievok a hlavných jedál 1 : 1. Ak je 100 polievok, hlavných jedál je:", opts: ["100", "50", "200"], a: 0, exp: "Pomer 1 : 1 znamená presne rovnaký počet." },
-      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Pomer dĺžky a šírky slovenskej vlajky je:", opts: ["3 : 2", "2 : 1", "5 : 3"], a: 0, exp: "Oficiálny pomer strán slovenskej vlajky je 3 : 2." },
-      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Na stavbu sa mieša cement a piesok v pomere 1 : 3. Na 2 vedrá cementu treba piesku:", opts: ["6 vedier", "3 vedrá", "4 vedrá"], a: 0, exp: "Piesku je 3-krát viac: 2 × 3 = 6 vedier." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Najčastejší pomer strán moderných monitorov a TV (Full HD) je:", opts: ["1 : 1", "4 : 3", "16 : 9"], a: 2, exp: "Širokouhlý obraz má pomer šírky k výške 16 : 9." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Miešame farbu v pomere 1 : 2 (modrá : žltá). Na 3 dcl modrej dáme žltej:", opts: ["1,5 dcl", "6 dcl", "5 dcl"], a: 1, exp: "Žltej je 2× viac než modrej: 3 × 2 = 6 dcl." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "V školskej jedálni je pomer polievok a hlavných jedál 1 : 1. Ak je 100 polievok, hlavných jedál je:", opts: ["50", "100", "200"], a: 1, exp: "Pomer 1 : 1 znamená presne rovnaký počet." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Pomer dĺžky a šírky slovenskej vlajky je:", opts: ["2 : 1", "5 : 3", "3 : 2"], a: 2, exp: "Oficiálny pomer strán slovenskej vlajky je 3 : 2." },
+      { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Na stavbu sa mieša cement a piesok v pomere 1 : 3. Na 2 vedrá cementu treba piesku:", opts: ["3 vedrá", "6 vedier", "4 vedrá"], a: 1, exp: "Piesku je 3-krát viac: 2 × 3 = 6 vedier." },
       { lvl: "Úsek 3 • Prax a zaujímavosti", q: "Slávny „Zlatý rez“ v umení a prírode má približný pomer:", opts: ["1 : 1,618", "1 : 2", "1 : 5"], a: 0, exp: "Zlatý rez (≈ 1 : 1,618) ľudské oko vníma ako najharmonickejší." }
     ];
 
@@ -486,11 +486,12 @@
     let carX = 0;
     let roadOffset = 0;
     let gateY = 0;
-    let gateSpeed = 140;
+    let gateSpeed = 48;
+    let readDelay = 0;
     let gateOpts = []; // { text, correct }
     let score = 0, speedTotal = 0, correctCount = 0;
     let qStartTime = 0;
-    const SPEED_WINDOW = 8000;
+    const SPEED_WINDOW = 18000;
     let locked = false;
     let boostTimer = 0, slowTimer = 0;
 
@@ -519,7 +520,7 @@
       const el = document.getElementById('feedback-toast');
       el.textContent = msg; el.className = 'show ' + type;
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.className = ''; }, 1650);
+      el._t = setTimeout(() => { el.className = ''; }, 2400);
     }
 
     function getPlace() {
@@ -546,8 +547,9 @@
 
       const correctText = q.opts[q.a];
       gateOpts = shuffle(q.opts).map(t => ({ text: t, correct: t === correctText }));
-      gateY = 125;
-      gateSpeed = 105 + Math.min(qIndex * 3.5, 65);
+      gateY = 130;
+      gateSpeed = 30 + Math.min(qIndex * 0.8, 14);
+      readDelay = 3.2;
       qStartTime = performance.now();
     }
 
@@ -620,7 +622,7 @@
       }
 
       updateHud();
-      setTimeout(() => { qIndex++; spawnGate(); }, 950);
+      setTimeout(() => { qIndex++; spawnGate(); }, 1650);
     }
 
     // Ovládanie
@@ -705,7 +707,12 @@
       if (state === 'playing') {
         roadOffset = (roadOffset + 260 * speedMult * dt) % 60;
         if (!locked) {
-          gateY += gateSpeed * dt;
+          if (readDelay > 0) {
+            readDelay -= dt;
+            qStartTime = now;
+          } else {
+            gateY += gateSpeed * dt;
+          }
           const pct = Math.max(0, 1 - (now - qStartTime) / SPEED_WINDOW) * 100;
           document.getElementById('speed-fill').style.width = pct + '%';
 

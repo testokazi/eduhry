@@ -409,39 +409,39 @@
     // 30 stupňovaných úloh na percentá pre 7. ročník
     const ALL_QUESTIONS = [
       // Úroveň 1: Základy (1-10)
-      { lvl: "Úroveň 1 • Základy", q: "Koľko je 50 % z čísla 80?", opts: ["40", "20", "45", "30"], a: 0, exp: "50 % je polovica: 80 ÷ 2 = 40." },
-      { lvl: "Úroveň 1 • Základy", q: "Koľko je 25 % z čísla 100?", opts: ["25", "50", "20", "75"], a: 0, exp: "25 % je štvrtina zo 100, teda 25." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 50 % z čísla 80?", opts: ["45", "30", "20", "40"], a: 3, exp: "50 % je polovica: 80 ÷ 2 = 40." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 25 % z čísla 100?", opts: ["25", "75", "20", "50"], a: 0, exp: "25 % je štvrtina zo 100, teda 25." },
       { lvl: "Úroveň 1 • Základy", q: "Koľko je 10 % z čísla 230?", opts: ["23", "2,3", "230", "13"], a: 0, exp: "10 % vypočítame delením desiatimi: 230 ÷ 10 = 23." },
-      { lvl: "Úroveň 1 • Základy", q: "Koľko je 1 % z čísla 500?", opts: ["5", "50", "0,5", "10"], a: 0, exp: "1 % je stotina: 500 ÷ 100 = 5." },
-      { lvl: "Úroveň 1 • Základy", q: "Vyjadri zlomok 1/2 v percentách:", opts: ["50 %", "25 %", "20 %", "10 %"], a: 0, exp: "Polovica celku (100 %) je 50 %." },
-      { lvl: "Úroveň 1 • Základy", q: "Vyjadri desatinné číslo 0,75 v percentách:", opts: ["75 %", "7,5 %", "0,75 %", "25 %"], a: 0, exp: "Násobíme číslom 100: 0,75 × 100 = 75 %." },
-      { lvl: "Úroveň 1 • Základy", q: "Koľko je 20 % z čísla 50?", opts: ["10", "5", "15", "20"], a: 0, exp: "10 % z 50 je 5, takže 20 % je 2 × 5 = 10." },
-      { lvl: "Úroveň 1 • Základy", q: "Koľko je 100 % z čísla 34?", opts: ["34", "3,4", "340", "100"], a: 0, exp: "100 % je vždy celý základ, teda 34." },
-      { lvl: "Úroveň 1 • Základy", q: "Vyjadri 40 % ako desatinné číslo:", opts: ["0,4", "4,0", "0,04", "40"], a: 0, exp: "Delíme číslom 100: 40 ÷ 100 = 0,4." },
-      { lvl: "Úroveň 1 • Základy", q: "Koľko je 75 % z čísla 40?", opts: ["30", "20", "10", "35"], a: 0, exp: "25 % zo 40 je 10, takže 75 % je 3 × 10 = 30." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 1 % z čísla 500?", opts: ["10", "0,5", "5", "50"], a: 2, exp: "1 % je stotina: 500 ÷ 100 = 5." },
+      { lvl: "Úroveň 1 • Základy", q: "Vyjadri zlomok 1/2 v percentách:", opts: ["20 %", "10 %", "25 %", "50 %"], a: 3, exp: "Polovica celku (100 %) je 50 %." },
+      { lvl: "Úroveň 1 • Základy", q: "Vyjadri desatinné číslo 0,75 v percentách:", opts: ["0,75 %", "7,5 %", "75 %", "25 %"], a: 2, exp: "Násobíme číslom 100: 0,75 × 100 = 75 %." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 20 % z čísla 50?", opts: ["20", "5", "10", "15"], a: 2, exp: "10 % z 50 je 5, takže 20 % je 2 × 5 = 10." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 100 % z čísla 34?", opts: ["34", "100", "3,4", "340"], a: 0, exp: "100 % je vždy celý základ, teda 34." },
+      { lvl: "Úroveň 1 • Základy", q: "Vyjadri 40 % ako desatinné číslo:", opts: ["4,0", "0,4", "0,04", "40"], a: 1, exp: "Delíme číslom 100: 40 ÷ 100 = 0,4." },
+      { lvl: "Úroveň 1 • Základy", q: "Koľko je 75 % z čísla 40?", opts: ["35", "20", "30", "10"], a: 2, exp: "25 % zo 40 je 10, takže 75 % je 3 × 10 = 30." },
 
       // Úroveň 2: Stredne ťažké (11-20)
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 15 % z čísla 200?", opts: ["30", "15", "25", "40"], a: 0, exp: "1 % z 200 je 2. 15 × 2 = 30." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 35 % z čísla 400?", opts: ["140", "120", "135", "160"], a: 0, exp: "1 % zo 400 je 4. 35 × 4 = 140." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 12 % z čísla 50?", opts: ["6", "12", "5", "8"], a: 0, exp: "12 % z 50 je to isté ako 50 % z 12, teda 6." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "V triede je 20 žiakov, z toho 14 dievčat. Koľko % sú dievčatá?", opts: ["70 %", "60 %", "75 %", "14 %"], a: 0, exp: "14 ÷ 20 = 0,7 = 70 %." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 5 % z čísla 300?", opts: ["15", "30", "5", "25"], a: 0, exp: "1 % z 300 je 3. 5 × 3 = 15." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 15 % z čísla 200?", opts: ["40", "30", "15", "25"], a: 1, exp: "1 % z 200 je 2. 15 × 2 = 30." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 35 % z čísla 400?", opts: ["160", "120", "140", "135"], a: 2, exp: "1 % zo 400 je 4. 35 × 4 = 140." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 12 % z čísla 50?", opts: ["6", "8", "12", "5"], a: 0, exp: "12 % z 50 je to isté ako 50 % z 12, teda 6." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "V triede je 20 žiakov, z toho 14 dievčat. Koľko % sú dievčatá?", opts: ["14 %", "75 %", "60 %", "70 %"], a: 3, exp: "14 ÷ 20 = 0,7 = 70 %." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 5 % z čísla 300?", opts: ["25", "5", "30", "15"], a: 3, exp: "1 % z 300 je 3. 5 × 3 = 15." },
       { lvl: "Úroveň 2 • Stredne ťažké", q: "Tričko stojí 20 €. Zľava je 20 %. Koľko € je zľava?", opts: ["4 €", "2 €", "5 €", "16 €"], a: 0, exp: "10 % z 20 € sú 2 €, takže 20 % sú 4 €." },
       { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 150 % z čísla 60?", opts: ["90", "80", "120", "75"], a: 0, exp: "100 % je 60 a 50 % je 30. Spolu 60 + 30 = 90." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Akú časť celku tvorí 60 % (v základnom tvare)?", opts: ["3/5", "2/5", "3/4", "6/5"], a: 0, exp: "60/100 po vykrátení 20 je 3/5." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 2,5 % z čísla 400?", opts: ["10", "100", "25", "20"], a: 0, exp: "1 % zo 400 je 4. 2,5 × 4 = 10." },
-      { lvl: "Úroveň 2 • Stredne ťažké", q: "Zo 40 striel trafil hráč 30. Aká bola úspešnosť?", opts: ["75 %", "70 %", "80 %", "65 %"], a: 0, exp: "30 ÷ 40 = 0,75 = 75 %." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Akú časť celku tvorí 60 % (v základnom tvare)?", opts: ["2/5", "6/5", "3/4", "3/5"], a: 3, exp: "60/100 po vykrátení 20 je 3/5." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Koľko je 2,5 % z čísla 400?", opts: ["20", "25", "10", "100"], a: 2, exp: "1 % zo 400 je 4. 2,5 × 4 = 10." },
+      { lvl: "Úroveň 2 • Stredne ťažké", q: "Zo 40 striel trafil hráč 30. Aká bola úspešnosť?", opts: ["80 %", "75 %", "70 %", "65 %"], a: 1, exp: "30 ÷ 40 = 0,75 = 75 %." },
 
       // Úroveň 3: Slovné úlohy a výzvy (21-30)
-      { lvl: "Úroveň 3 • Výzva", q: "10 % z neznámeho čísla je 18. Aké je celé číslo?", opts: ["180", "18", "1,8", "90"], a: 0, exp: "Ak 10 % = 18, tak 100 % = 18 × 10 = 180." },
+      { lvl: "Úroveň 3 • Výzva", q: "10 % z neznámeho čísla je 18. Aké je celé číslo?", opts: ["18", "1,8", "180", "90"], a: 2, exp: "Ak 10 % = 18, tak 100 % = 18 × 10 = 180." },
       { lvl: "Úroveň 3 • Výzva", q: "25 % z ceny bicykla je 50 €. Koľko stojí celý bicykel?", opts: ["200 €", "150 €", "250 €", "125 €"], a: 0, exp: "25 % je štvrtina, celý bicykel je 4 × 50 € = 200 €." },
-      { lvl: "Úroveň 3 • Výzva", q: "Bunda za 50 € zlacnela o 10 %. Aká je nová cena?", opts: ["45 €", "40 €", "5 €", "55 €"], a: 0, exp: "Zľava je 5 €. Nová cena: 50 − 5 = 45 €." },
-      { lvl: "Úroveň 3 • Výzva", q: "Cena lístka 10 € sa zvýšila o 20 %. Koľko stojí teraz?", opts: ["12 €", "11 €", "15 €", "8 €"], a: 0, exp: "20 % z 10 € sú 2 €. Nová cena: 10 + 2 = 12 €." },
-      { lvl: "Úroveň 3 • Výzva", q: "V teste zo 40 bodov treba aspoň 80 % na jednotku. Koľko bodov to je?", opts: ["32", "30", "35", "28"], a: 0, exp: "10 % zo 40 sú 4 body. 8 × 4 = 32 bodov." },
-      { lvl: "Úroveň 3 • Výzva", q: "20 % zo sumy je 16 €. Koľko je 100 %?", opts: ["80 €", "64 €", "100 €", "96 €"], a: 0, exp: "100 % je 5-násobok 20 %, teda 5 × 16 = 80 €." },
-      { lvl: "Úroveň 3 • Výzva", q: "Z 250 g jogurtu tvorí tuk 4 %. Koľko gramov tuku obsahuje?", opts: ["10 g", "4 g", "25 g", "8 g"], a: 0, exp: "1 % z 250 g je 2,5 g. 4 × 2,5 = 10 g." },
-      { lvl: "Úroveň 3 • Výzva", q: "Kniha stojí 10 € bez DPH. S DPH 20 % stojí:", opts: ["12 €", "10,20 €", "20 €", "11,20 €"], a: 0, exp: "20 % z 10 € sú 2 €, spolu 12 €." },
-      { lvl: "Úroveň 3 • Výzva", q: "5 % žiakov školy (zo 600) chýba. Koľko žiakov chýba?", opts: ["30", "60", "15", "50"], a: 0, exp: "1 % zo 600 je 6. 5 × 6 = 30 žiakov." },
+      { lvl: "Úroveň 3 • Výzva", q: "Bunda za 50 € zlacnela o 10 %. Aká je nová cena?", opts: ["45 €", "40 €", "55 €", "5 €"], a: 0, exp: "Zľava je 5 €. Nová cena: 50 − 5 = 45 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "Cena lístka 10 € sa zvýšila o 20 %. Koľko stojí teraz?", opts: ["12 €", "11 €", "8 €", "15 €"], a: 0, exp: "20 % z 10 € sú 2 €. Nová cena: 10 + 2 = 12 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "V teste zo 40 bodov treba aspoň 80 % na jednotku. Koľko bodov to je?", opts: ["35", "32", "30", "28"], a: 1, exp: "10 % zo 40 sú 4 body. 8 × 4 = 32 bodov." },
+      { lvl: "Úroveň 3 • Výzva", q: "20 % zo sumy je 16 €. Koľko je 100 %?", opts: ["96 €", "80 €", "64 €", "100 €"], a: 1, exp: "100 % je 5-násobok 20 %, teda 5 × 16 = 80 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "Z 250 g jogurtu tvorí tuk 4 %. Koľko gramov tuku obsahuje?", opts: ["25 g", "4 g", "8 g", "10 g"], a: 3, exp: "1 % z 250 g je 2,5 g. 4 × 2,5 = 10 g." },
+      { lvl: "Úroveň 3 • Výzva", q: "Kniha stojí 10 € bez DPH. S DPH 20 % stojí:", opts: ["20 €", "12 €", "10,20 €", "11,20 €"], a: 1, exp: "20 % z 10 € sú 2 €, spolu 12 €." },
+      { lvl: "Úroveň 3 • Výzva", q: "5 % žiakov školy (zo 600) chýba. Koľko žiakov chýba?", opts: ["30", "60", "50", "15"], a: 0, exp: "1 % zo 600 je 6. 5 × 6 = 30 žiakov." },
       { lvl: "Úroveň 3 • Výzva", q: "Cena 100 € klesla o 10 % a potom stúpla o 10 %. Nová cena:", opts: ["99 €", "100 €", "101 €", "90 €"], a: 0, exp: "100 − 10 % = 90 €. Z 90 € je 10 % rovných 9 €. 90 + 9 = 99 €." }
     ];
 
@@ -497,8 +497,8 @@
     let missionQuestions = [];
     let qIndex = 0, score = 0, speedTotal = 0, correctCount = 0;
     let lives = 3, combo = 0, bestCombo = 1, qStartTime = 0;
-    const SPEED_WINDOW = 10000;
-    let roundLocked = false, shake = 0;
+    const SPEED_WINDOW = 16000;
+    let roundLocked = false, shake = 0, readDelay = 0;
 
     function initStars() {
       stars = Array.from({ length: 85 }, () => ({
@@ -543,7 +543,8 @@
       const shuffled = shuffle(q.opts);
       const pad = Math.min(70, W * 0.1);
       const step = (W - pad * 2) / 4;
-      const baseSpeed = 40 + Math.min(qIndex * 1.4, 34);
+      const baseSpeed = 22 + Math.min(qIndex * 0.7, 16);
+      readDelay = 2.0;
 
       shuffled.forEach((txt, i) => {
         meteors.push({
@@ -668,6 +669,7 @@
         ship.x = Math.min(Math.max(ship.x, 28), W - 28);
 
         if (!roundLocked) {
+          if (readDelay > 0) { readDelay -= dt; qStartTime = now; }
           const pct = Math.max(0, 1 - (now - qStartTime) / SPEED_WINDOW) * 100;
           document.getElementById('speed-fill').style.width = pct + '%';
         }
@@ -683,7 +685,7 @@
           }
         }
         if (!roundLocked) {
-          for (const m of meteors) {
+          if (readDelay <= 0) for (const m of meteors) {
             m.y += m.vy * dt;
             if (m.y - m.r > H - 20) { handleAnswer({ correct: false, x: m.x, y: H - 60 }); break; }
           }
