@@ -207,7 +207,7 @@
     </div>
   </div>
 
-  <!-- Potvrdzovací modal na vynulovanie XP (bez alert/confirm) -->
+  <!-- Potvrdzovací modal na vynulovanie XP -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 text-center fade-in">
       <div class="text-4xl mb-2">🧹</div>
@@ -356,6 +356,8 @@
           return;
         }
         const q = questions[idx];
+        // OPRAVENÉ: náhodné premiešanie možností odpovedí pre každú otázku
+        const opts = shuffle(q.options);
         const progress = Math.round(((idx + 1) / questions.length) * 100);
         container.innerHTML = `
           <div class="fade-in">
@@ -369,7 +371,7 @@
             ${q.visual ? `<div class="mb-4 flex justify-center">${q.visual}</div>` : ''}
             <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mb-4 text-center">${q.question}</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quiz-opts">
-              ${q.options.map((opt, i) => `
+              ${opts.map((opt, i) => `
                 <button data-i="${i}" class="quiz-opt p-3.5 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer">
                   ${opt}
                 </button>
@@ -383,11 +385,11 @@
         const buttons = container.querySelectorAll('.quiz-opt');
         buttons.forEach(btn => {
           btn.addEventListener('click', () => {
-            const chosen = q.options[Number(btn.dataset.i)];
+            const chosen = opts[Number(btn.dataset.i)];
             const ok = chosen === q.answer;
             buttons.forEach(b => {
               b.disabled = true;
-              const val = q.options[Number(b.dataset.i)];
+              const val = opts[Number(b.dataset.i)];
               if (val === q.answer) {
                 b.className = 'quiz-opt p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-sm sm:text-base';
               } else if (b === btn && !ok) {
